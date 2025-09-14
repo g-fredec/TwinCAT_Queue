@@ -3,24 +3,35 @@
   <POU Name="MAIN" Id="{e1d64168-56ba-4c7b-80b1-cfe20fc9b8cf}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
-	stAxis		: ARRAY[1..4] OF AXIS_REF;
+	// Common
+	stAxis		: ARRAY[1..6] OF AXIS_REF;
+	Process1Queue: FB_AxisQueue;
+	Process2Queue: FB_AxisQueue;
+	i			: INT;
 	
-	// Operation
+	// Unit Test Operation
 	xEnqueue	: ARRAY[1..4] OF BOOL;
 	xDequeue	: BOOL;
 	xInitialize	: BOOL;
 	xError		: BOOL;
 	xErrorCheck : BOOL;
-	
-	i			: INT;
-	
 	AxisQueue	: FB_AxisQueue;
-	
 	AxisPointer	: POINTER TO AXIS_REF;
+	
+	
+	// Axis Moving System
+	xEnable		: BOOL;
+	xCycleExe	: BOOL;
+	fbPower		: ARRAY[1..6] OF MC_Power;
+	fbMoveAbs	: ARRAY[1..6] OF MC_MoveAbsolute;
+	iState		: INT;
+	
+	
 END_VAR
 ]]></Declaration>
     <Implementation>
-      <ST><![CDATA[IF xInitialize THEN
+      <ST><![CDATA[// For Unit Test
+IF xInitialize THEN
 	IF AxisQueue.init() THEN
 		xInitialize := FALSE;
 	END_IF
@@ -42,7 +53,15 @@ END_IF
 IF xErrorCheck THEN
 	xError := AxisQueue.isErrorState;
 	xErrorCheck := FALSE;
-END_IF]]></ST>
+END_IF
+
+// Create Axis Moving System
+AxisMovingByQueue();]]></ST>
     </Implementation>
+    <Action Name="AxisMovingByQueue" Id="{85b22002-d6c3-4727-8428-f9ca31cb119d}">
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Action>
   </POU>
 </TcPlcObject>
