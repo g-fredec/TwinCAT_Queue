@@ -3,7 +3,7 @@
   <POU Name="FB_QueueAbstract" Id="{5b34703d-3026-466a-9de8-12548e2a15ae}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT FB_QueueAbstract
 VAR CONSTANT
-	MaxQueueSize	: INT:=100;
+	MaxQueueSize	: INT:=10;
 END_VAR
 
 VAR

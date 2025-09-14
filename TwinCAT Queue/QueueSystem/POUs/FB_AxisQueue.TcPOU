@@ -3,7 +3,9 @@
   <POU Name="FB_AxisQueue" Id="{fb3914cb-cfa0-4b3f-84e1-551f2560487c}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_AxisQueue EXTENDS FB_QueueAbstract
 VAR
-	_Queue	: ARRAY[0..MaxQueueSize] OF POINTER TO AXIS_REF;
+	_Queue	: ARRAY[0..(MaxQueueSize-1)] OF POINTER TO AXIS_REF;
+	
+	_Error	: BOOL;
 END_VAR]]></Declaration>
     <Implementation>
       <ST><![CDATA[]]></ST>
@@ -15,11 +17,12 @@ END_VAR]]></Declaration>
       <Implementation>
         <ST><![CDATA[// if queue is Empty, return NULL
 IF THIS^.isEmpty() THEN
-	{warning <'Queue is Empty'>}
+	_Error := TRUE;
 	RETURN;
 END_IF
 
 dequeue := _Queue[_head];
+_Queue[_head] := Null;
 _head := _head + 1;
 
 // Ring Buffer Increment -> 0
@@ -36,7 +39,7 @@ END_VAR]]></Declaration>
       <Implementation>
         <ST><![CDATA[// if queue is Full, return FALSE
 IF THIS^.isFull() THEN
-	{warning <'Queue is Full'>}
+	_Error := TRUE;
 	enqueue := FALSE;
 	RETURN;
 END_IF
@@ -47,7 +50,9 @@ _tail := _tail + 1;
 // Ring Buffer Increment -> 0
 IF _tail = MaxQueueSize THEN
 	_tail := 0;
-END_IF]]></ST>
+END_IF
+
+enqueue := TRUE;]]></ST>
       </Implementation>
     </Method>
     <Method Name="init" Id="{b29bad40-2e06-4556-b698-839e841659f1}" FolderPath="Method\">
@@ -57,9 +62,10 @@ END_IF]]></ST>
         <ST><![CDATA[// Initialize Queue
 
 // Check isEmpty
-IF THIS^.isEmpty THEN
+IF THIS^.isEmpty() THEN
 	_head := 0;
 	_tail := 0;
+	_Error := FALSE;
 	
 	init := TRUE;
 ELSE
@@ -71,5 +77,14 @@ END_IF
 ]]></ST>
       </Implementation>
     </Method>
+    <Property Name="isErrorState" Id="{a272b645-3710-4521-bb91-a91212716b9e}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY isErrorState : BOOL]]></Declaration>
+      <Get Name="Get" Id="{45a789c3-fb3f-489f-bb6b-5808d3df412a}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[isErrorState := _Error;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
   </POU>
 </TcPlcObject>

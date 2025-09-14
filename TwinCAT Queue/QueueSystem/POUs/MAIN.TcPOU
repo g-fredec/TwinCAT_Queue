@@ -1,13 +1,48 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
-  <POU Name="MAIN" Id="{e1d64168-56ba-4c7b-80b1-cfe20fc9b8cf}">
+  <POU Name="MAIN" Id="{e1d64168-56ba-4c7b-80b1-cfe20fc9b8cf}" SpecialFunc="None">
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
+	stAxis		: ARRAY[1..4] OF AXIS_REF;
+	
+	// Operation
+	xEnqueue	: ARRAY[1..4] OF BOOL;
+	xDequeue	: BOOL;
+	xInitialize	: BOOL;
+	xError		: BOOL;
+	xErrorCheck : BOOL;
+	
+	i			: INT;
+	
+	AxisQueue	: FB_AxisQueue;
+	
+	AxisPointer	: POINTER TO AXIS_REF;
 END_VAR
-]]>
-    </Declaration>
+]]></Declaration>
     <Implementation>
-      <ST><![CDATA[]]></ST>
+      <ST><![CDATA[IF xInitialize THEN
+	IF AxisQueue.init() THEN
+		xInitialize := FALSE;
+	END_IF
+END_IF
+
+FOR i:=1 TO 4 DO
+	IF xEnqueue[i] THEN
+		IF AxisQueue.enqueue(ADR(stAxis[i])) THEN
+			xEnqueue[i] := FALSE;
+		END_IF
+	END_IF
+END_FOR
+
+IF xDequeue THEN
+	AxisPointer := AxisQueue.dequeue();
+	xDequeue := FALSE;
+END_IF
+
+IF xErrorCheck THEN
+	xError := AxisQueue.isErrorState;
+	xErrorCheck := FALSE;
+END_IF]]></ST>
     </Implementation>
   </POU>
 </TcPlcObject>
