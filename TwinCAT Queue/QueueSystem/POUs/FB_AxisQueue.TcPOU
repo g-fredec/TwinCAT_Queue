@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_AxisQueue" Id="{fb3914cb-cfa0-4b3f-84e1-551f2560487c}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_AxisQueue EXTENDS FB_QueueAbstract
+VAR
+	_Queue	: ARRAY[0..MaxQueueSize] OF POINTER TO AXIS_REF;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Method" Id="{4988e874-795f-4aaf-b1fd-180db40860c0}" />
+    <Folder Name="Property" Id="{2beb1b30-0161-424a-afb6-a916beeb06f1}" />
+    <Method Name="dequeue" Id="{b40a2a00-22da-4dd1-a4b0-7b8d586022bc}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD dequeue : POINTER TO AXIS_REF]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// if queue is Empty, return NULL
+IF THIS^.isEmpty() THEN
+	{warning <'Queue is Empty'>}
+	RETURN;
+END_IF
+
+dequeue := _Queue[_head];
+_head := _head + 1;
+
+// Ring Buffer Increment -> 0
+IF _head = MaxQueueSize THEN
+	_head := 0;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enqueue" Id="{4fe9a37c-4d3a-47cb-abe4-1a1de747de8a}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD enqueue : BOOL
+VAR_INPUT
+	Axis	: POINTER TO AXIS_REF;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// if queue is Full, return FALSE
+IF THIS^.isFull() THEN
+	{warning <'Queue is Full'>}
+	enqueue := FALSE;
+	RETURN;
+END_IF
+
+_Queue[_tail] := Axis;
+_tail := _tail + 1;
+
+// Ring Buffer Increment -> 0
+IF _tail = MaxQueueSize THEN
+	_tail := 0;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="init" Id="{b29bad40-2e06-4556-b698-839e841659f1}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD init : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Initialize Queue
+
+// Check isEmpty
+IF THIS^.isEmpty THEN
+	_head := 0;
+	_tail := 0;
+	
+	init := TRUE;
+ELSE
+	THIS^.dequeue();
+
+	init := FALSE;
+END_IF
+
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>
