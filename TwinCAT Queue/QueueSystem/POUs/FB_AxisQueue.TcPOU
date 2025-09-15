@@ -22,7 +22,7 @@ IF THIS^.isEmpty() THEN
 END_IF
 
 dequeue := _Queue[_head];
-_Queue[_head] := Null;
+_Queue[_head] := 0;
 _head := _head + 1;
 
 // Ring Buffer Increment -> 0

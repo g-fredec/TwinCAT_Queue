@@ -4,7 +4,7 @@
     <Declaration><![CDATA[PROGRAM MAIN
 VAR
 	// Common
-	stAxis		: ARRAY[1..6] OF AXIS_REF;
+	stAxis		: ARRAY[1..Settings.MAX_AXISNUMBER] OF AXIS_REF;
 	Process1Queue: FB_AxisQueue;
 	Process2Queue: FB_AxisQueue;
 	i			: INT;
@@ -22,8 +22,8 @@ VAR
 	// Axis Moving System
 	xEnable		: BOOL;
 	xCycleExe	: BOOL;
-	fbPower		: ARRAY[1..6] OF MC_Power;
-	fbMoveAbs	: ARRAY[1..6] OF MC_MoveAbsolute;
+	fbPower		: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_Power;
+	fbMoveAbs	: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_MoveAbsolute;
 	iState		: INT;
 	
 	
@@ -58,9 +58,25 @@ END_IF
 // Create Axis Moving System
 AxisMovingByQueue();]]></ST>
     </Implementation>
+    <Folder Name="SubAction" Id="{d794ff91-a849-41eb-a555-a897fe650e76}" />
     <Action Name="AxisMovingByQueue" Id="{85b22002-d6c3-4727-8428-f9ca31cb119d}">
       <Implementation>
-        <ST><![CDATA[]]></ST>
+        <ST><![CDATA[// PowerOn 
+Power();
+
+]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Power" Id="{f11c03a4-f735-4177-bf58-300baa470ddd}" FolderPath="SubAction\">
+      <Implementation>
+        <ST><![CDATA[FOR i:=1 TO Settings.MAX_AXISNUMBER DO
+	fbPower[i](
+		Axis:= stAxis[i], 
+		Enable:= xEnable, 
+		Enable_Positive:= xEnable, 
+		Enable_Negative:= xEnable, 
+		Override:= 100);
+END_FOR]]></ST>
       </Implementation>
     </Action>
   </POU>

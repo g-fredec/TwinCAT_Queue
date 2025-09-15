@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="Settings" Id="{36ec89a3-c327-4491-9d16-57ca7a79c465}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL CONSTANT
+	MAX_AXISNUMBER	: INT:=6;
+	MAX_POSITIONNUMBER	: INT:=6;
+END_VAR
+
+VAR_GLOBAL PERSISTENT
+	aPositionData	: ARRAY[1..MAX_AXISNUMBER, 1..MAX_POSITIONNUMBER] OF ST_PositionData;
+	
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>
