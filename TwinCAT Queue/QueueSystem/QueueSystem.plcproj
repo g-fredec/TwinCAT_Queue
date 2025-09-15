@@ -35,6 +35,9 @@
     <Compile Include="POUs\FB_AxisQueue.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="POUs\FB_ProcessUnit.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="POUs\FB_QueueAbstract.TcPOU">
       <SubType>Code</SubType>
     </Compile>

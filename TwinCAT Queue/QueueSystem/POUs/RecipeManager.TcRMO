@@ -244,7 +244,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"5"</v>
+                      <v n="Value">"6.5"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -252,7 +252,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
+                      <v n="Value">"13.5"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -260,7 +260,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"15"</v>
+                      <v n="Value">"19.5"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -268,7 +268,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
+                      <v n="Value">"26.5"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>

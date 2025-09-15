@@ -5,6 +5,7 @@
 VAR
 	// Common
 	stAxis		: ARRAY[1..Settings.MAX_AXISNUMBER] OF AXIS_REF;
+	Process0Queue: FB_AxisQueue;
 	Process1Queue: FB_AxisQueue;
 	Process2Queue: FB_AxisQueue;
 	i			: INT;
@@ -25,7 +26,7 @@ VAR
 	fbPower		: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_Power;
 	fbMoveAbs	: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_MoveAbsolute;
 	iState		: INT;
-	
+	xInit		: BOOL;
 	
 END_VAR
 ]]></Declaration>
@@ -64,7 +65,24 @@ AxisMovingByQueue();]]></ST>
         <ST><![CDATA[// PowerOn 
 Power();
 
+// Initialize -> Add Process0Queue
+IF xInit THEN
+	Initialize();
+END_IF
 ]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Initialize" Id="{9e03bfcb-3936-4aec-aa13-258dad67bad7}" FolderPath="SubAction\">
+      <Implementation>
+        <ST><![CDATA[IF NOT(Process0Queue.init()) THEN
+	RETURN;
+END_IF
+
+FOR i:=1 TO Settings.MAX_AXISNUMBER DO
+	Process0Queue.enqueue(ADR(stAxis[i]));
+END_FOR
+
+xInit := FALSE;]]></ST>
       </Implementation>
     </Action>
     <Action Name="Power" Id="{f11c03a4-f735-4177-bf58-300baa470ddd}" FolderPath="SubAction\">
