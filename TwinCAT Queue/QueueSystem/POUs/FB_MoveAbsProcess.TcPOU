@@ -28,7 +28,6 @@ init := TRUE;]]></ST>
       <Implementation>
         <ST><![CDATA[CASE _InState OF
 	ENUM_InProcessState.INITIALIZE:
-		//_fbMoveAbs(Axis:=_stAxis, Execute:=FALSE);
 		_fbTON(IN:=FALSE);
 		
 		IF _PositionIndex = 5 THEN

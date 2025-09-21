@@ -100,6 +100,7 @@ CASE _State OF
 		
 	
 	ENUM_ProcessState.ENDPROCESS:
+		// Normally -> Active, AtEndPoint -> Done, Pulled by Next Queue -> CommandAborted
 		IF _InternalMoveAbs[_Index].Active OR _InternalMoveAbs[_Index].Done OR _InternalMoveAbs[_Index].CommandAborted THEN
 			_InternalMoveAbs[_Index](
 					Axis:= _InternalAxisRef^, 
