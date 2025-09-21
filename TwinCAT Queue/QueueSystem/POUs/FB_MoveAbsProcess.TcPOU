@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_MoveAbsProcess" Id="{8b88b5f7-43b4-4279-a88a-c6cf23501144}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_MoveAbsProcess EXTENDS FB_ProcessUnit
+VAR
+	_fbMoveAbs	: MC_MoveAbsolute;
+	_stAxis		: AXIS_REF;
+	_ProcessPositonData	: ARRAY[0..4] OF ST_PositionData;
+	
+	_InState		: ENUM_InProcessState;
+	_PositionIndex	: INT:=1;
+	_fbTON			: TON;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="init" Id="{98449427-fba5-4d89-aa93-e775f66c2176}">
+      <Declaration><![CDATA[METHOD init : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Initialize ProcessUnit
+init := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="process" Id="{0a4acab9-8ada-4dc5-a044-7a77d0f81221}">
+      <Declaration><![CDATA[METHOD process : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE _InState OF
+	ENUM_InProcessState.INITIALIZE:
+		//_fbMoveAbs(Axis:=_stAxis, Execute:=FALSE);
+		_fbTON(IN:=FALSE);
+		
+		IF _PositionIndex = 5 THEN
+			_PositionIndex := 1;
+		END_IF
+		
+		_InState := ENUM_InProcessState.CheckPushDone;
+		
+		
+	ENUM_InProcessState.CheckPushDone:
+		IF _InternalMoveAbs[_Index].Done THEN
+			_InState := ENUM_InProcessState.MoveUnit;
+		END_IF
+		
+		
+	ENUM_InProcessState.MoveUnit:
+		_fbMoveAbs(
+			Axis:= _stAxis, 
+			Execute:= TRUE, 
+			Position:= _ProcessPositonData[_PositionIndex].Position, 
+			Velocity:= _ProcessPositonData[_PositionIndex].Velocity);
+			
+		_InState := ENUM_InProcessState.CheckUnitMoveDone;
+	
+	
+	ENUM_InProcessState.CheckUnitMoveDone:
+
+		IF _fbMoveAbs.Done OR _fbMoveAbs.CommandAborted  THEN		
+			_PositionIndex := _PositionIndex + 1;
+			
+			_fbMoveAbs(
+				Axis:= _stAxis, 
+				Execute:= FALSE); 
+				
+			_InState := ENUM_InProcessState.WaitingProcess;
+		END_IF
+		
+		
+	ENUM_InProcessState.WaitingProcess:
+		_fbTON(IN:=TRUE, PT:=T#2S);
+		
+		IF _fbTON.Q THEN
+			_fbTON(IN:=FALSE);
+			
+			_InState := ENUM_InProcessState.ReturnUnit;
+		END_IF
+	
+	
+	ENUM_InProcessState.ReturnUnit:
+		_fbMoveAbs(
+			Axis:= _stAxis, 
+			Execute:= TRUE, 
+			Position:= _ProcessPositonData[0].Position, 
+			Velocity:= _ProcessPositonData[0].Velocity);
+			
+		_InState := ENUM_InProcessState.CheckUnitReturnDone;
+		
+
+	ENUM_InProcessState.CheckUnitReturnDone:
+		IF _fbMoveAbs.Done OR _fbMoveAbs.CommandAborted THEN		
+			_fbMoveAbs(
+				Axis:= _stAxis, 
+				Execute:= FALSE); 
+				
+			process := TRUE;
+			_InState := ENUM_InProcessState.INITIALIZE;
+		END_IF
+END_CASE
+
+// FB_Call
+_fbMoveAbs(Axis:= _stAxis);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setParameter" Id="{c2b25684-b47e-4bbc-bbcf-33fd70c46f3d}">
+      <Declaration><![CDATA[METHOD setParameter : BOOL
+VAR_IN_OUT
+	stAxis	: AXIS_REF;
+END_VAR
+VAR_INPUT
+	ProcessPositonData_Return : ST_PositionData;
+	ProcessPositonData_Axis1 : ST_PositionData;
+	ProcessPositonData_Axis2 : ST_PositionData;
+	ProcessPositonData_Axis3 : ST_PositionData;
+	ProcessPositonData_Axis4 : ST_PositionData;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_stAxis := stAxis;
+_ProcessPositonData[0] := ProcessPositonData_Return;
+_ProcessPositonData[1] := ProcessPositonData_Axis1;
+_ProcessPositonData[2] := ProcessPositonData_Axis2;
+_ProcessPositonData[3] := ProcessPositonData_Axis3;
+_ProcessPositonData[4] := ProcessPositonData_Axis4;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

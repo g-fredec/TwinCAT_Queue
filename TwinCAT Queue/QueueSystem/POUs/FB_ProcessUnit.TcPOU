@@ -1,10 +1,18 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <TcPlcObject Version="1.1.0.1">
   <POU Name="FB_ProcessUnit" Id="{254db372-b793-493c-a497-c681645dc84e}" SpecialFunc="None">
-    <Declaration><![CDATA[FUNCTION_BLOCK FB_ProcessUnit
+    <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT FB_ProcessUnit
 VAR
-	_PreviousQueue	: REFERENCE TO FB_AxisQueue;
-	_NextQueue		: REFERENCE TO FB_AxisQueue;
+	_PreviousQueue	: POINTER TO FB_AxisQueue;
+	_NextQueue		: POINTER TO FB_AxisQueue;
+	_InternalQueue	: FB_AxisQueue;
+	_PullPosition	: ST_PositionData;
+	_PushPosition	: ST_PositionData;
+
+	_State			: ENUM_ProcessState;
+	_InternalAxisRef: POINTER TO AXIS_REF;
+	_InternalMoveAbs: ARRAY[1..2] OF MC_MoveAbsolute;
+	_Index			: INT:=1;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -16,24 +24,122 @@ END_VAR
       <Declaration><![CDATA[METHOD init : BOOL]]></Declaration>
       <Implementation>
         <ST><![CDATA[// Initialize ProcessUnit
-
 init := TRUE;]]></ST>
       </Implementation>
     </Method>
+    <Property Name="inState" Id="{97815560-68e5-4716-9b04-4cede052a374}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY inState : ENUM_ProcessState]]></Declaration>
+      <Get Name="Get" Id="{8b1bb546-9c15-4ed9-a21a-3fd399dd76a6}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[inState := _State;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="process" Id="{ec774c19-9f5a-4e35-acc8-277fa0d78e9f}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD ABSTRACT process : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
     <Method Name="run" Id="{25dc7d3d-f7c0-42a5-93f1-a0afdfa54371}" FolderPath="Method\">
-      <Declaration><![CDATA[METHOD run : BOOL
+      <Declaration><![CDATA[METHOD run : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Need Cyclic Call
+CASE _State OF
+	ENUM_ProcessState.INITIALIZE:
+		IF THIS^.init()THEN
+			_State := ENUM_ProcessState.PULL_FROMPREVIOUS;
+		END_IF
+		
+		
+	ENUM_ProcessState.PULL_FROMPREVIOUS:
+		IF _PreviousQueue^.isEmpty() THEN
+			RETURN;
+		END_IF
+		
+		// Dequeue From PreviousQueue
+		_InternalAxisRef := _PreviousQueue^.dequeue();
+		
+		// Enqueue To InternalQueue and Move
+		_InternalQueue.enqueue(_InternalAxisRef);
+		_InternalMoveAbs[_Index](
+				Axis:= _InternalAxisRef^, 
+				Execute:= TRUE, 
+				Position:= _PullPosition.Position, 
+				Velocity:= _PullPosition.Velocity);
+				
+		_State := ENUM_ProcessState.PROCESSING;
+		
+		
+	ENUM_ProcessState.PROCESSING:
+		IF _InternalMoveAbs[_Index].Active THEN
+			_InternalMoveAbs[_Index](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+		END_IF
+	
+		IF THIS^.process() THEN
+			_State := ENUM_ProcessState.PUSH_TONEXT;
+		END_IF
+		
+		
+	ENUM_ProcessState.PUSH_TONEXT:
+		// Dequeue From InternalQueue
+		_InternalAxisRef := _InternalQueue.dequeue();
+		
+		// Enqueue To NextQueue And Move
+		_NextQueue^.enqueue(_InternalAxisRef);
+		_InternalMoveAbs[_Index](
+				Axis:= _InternalAxisRef^, 
+				Execute:= TRUE, 
+				Position:= _PushPosition.Position, 
+				Velocity:= _PushPosition.Velocity);
+		
+		_State := ENUM_ProcessState.ENDPROCESS;
+		
+	
+	ENUM_ProcessState.ENDPROCESS:
+		IF _InternalMoveAbs[_Index].Active OR _InternalMoveAbs[_Index].Done OR _InternalMoveAbs[_Index].CommandAborted THEN
+			_InternalMoveAbs[_Index](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_Index := _Index + 1;
+			IF _Index=3 THEN
+				_Index := 1;
+			END_IF
+			
+			_State := ENUM_ProcessState.INITIALIZE;
+		END_IF
+	
+END_CASE
+
+// FB Call
+_InternalMoveAbs[1](Axis:= _InternalAxisRef^);
+_InternalMoveAbs[2](Axis:= _InternalAxisRef^);
+
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setPositionData" Id="{52587118-8412-4c43-8be2-f418f2c93cc8}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD setPositionData : BOOL
 VAR_INPUT
+	PullPosition	: ST_PositionData;
+	PushPosition		: ST_PositionData;
 END_VAR
 ]]></Declaration>
       <Implementation>
-        <ST><![CDATA[]]></ST>
+        <ST><![CDATA[_PullPosition := PullPosition;
+_PushPosition := PushPosition;]]></ST>
       </Implementation>
     </Method>
     <Method Name="setQueue" Id="{d4be01ab-677c-44d1-b9de-08700dc190a8}" FolderPath="Method\">
       <Declaration><![CDATA[METHOD setQueue : BOOL
 VAR_INPUT
-	PreviousQueue	: REFERENCE TO FB_AxisQueue;
-	NextQueue	: REFERENCE TO FB_AxisQueue;
+	PreviousQueue	: POINTER TO FB_AxisQueue;
+	NextQueue		: POINTER TO FB_AxisQueue;
 END_VAR
 ]]></Declaration>
       <Implementation>

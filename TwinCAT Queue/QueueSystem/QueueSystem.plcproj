@@ -19,6 +19,12 @@
     <CompilerDefines>VISU_USEPROPERTYINFO</CompilerDefines>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="DUTs\ENUM_InProcessState.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="DUTs\ENUM_ProcessState.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="DUTs\ST_PositionData.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -33,6 +39,9 @@
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\FB_AxisQueue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\FB_MoveAbsProcess.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\FB_ProcessUnit.TcPOU">
