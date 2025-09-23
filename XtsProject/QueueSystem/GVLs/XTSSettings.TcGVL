@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="XTSSettings" Id="{8bcf7469-165e-4df6-bf51-be0aeb593aa1}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL CONSTANT
+	MAX_MOVERNUMBER	: INT:=6;
+	MAX_LOOPNUMBER	: INT:=2;
+	MoverGap		: LREAL:=100;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_QueueAbstract" Id="{5f4014f7-af3f-4e70-859e-c0c4406c9079}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT FB_QueueAbstract
+VAR CONSTANT
+	MaxQueueSize	: INT:=10;
+END_VAR
+
+VAR
+	_head	: INT;
+	_tail	: INT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Method" Id="{4f6fd3f4-8ece-4979-9477-531d61210854}" />
+    <Method Name="init" Id="{5d5b4c42-fc99-4ece-b9be-c4c48bfc6cda}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD ABSTRACT init : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="isEmpty" Id="{7e11d278-4c5a-4ec5-9164-a719698f93a4}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD isEmpty : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[isEmpty := (_head = _tail);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="isFull" Id="{4053143c-6e9b-4a6c-a356-034065752b40}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD isFull : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[isFull := (_head = (_tail + 1) MOD MaxQueueSize);]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

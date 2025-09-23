@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ENUM_ProcessState" Id="{382ca355-1207-4e49-b82a-835973c0158e}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE ENUM_ProcessState :
+(
+	INITIALIZE,
+	PULL_FROMPREVIOUS,
+	PULL_CHECK,
+	PROCESSING,
+	PUSH_TONEXT,
+	PUSH_CHECK,
+	ENDPROCESS
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>
