@@ -20,13 +20,10 @@
 		<Axis File="Mover Axis 2.xti" Id="2"/>
 		<Axis File="Mover Axis 3.xti" Id="3"/>
 		<Axis File="Mover Axis 4.xti" Id="4"/>
-		<Axis File="Mover Axis 5.xti" Id="5"/>
-		<Axis File="Mover Axis 6.xti" Id="6"/>
 		<Axis File="Axis 5.xti" Id="7"/>
 		<Axis File="Axis 6.xti" Id="8"/>
 		<Modules>
 			<Module File="Group1 (CA Group).xti"/>
-			<Module File="Group2 (CA Group).xti"/>
 			<Parameters>
 				<Parameter>
 					<PTCID>#x300a11b</PTCID>

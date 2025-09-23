@@ -3,6 +3,18 @@
 	<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" XtvPath="QueueSystem\QueueSystem Instance.xtv" TmcPath="QueueSystem\QueueSystem.tmc">
 		<Name>__FILENAME__</Name>
 		<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+		<UnrestoredVarLinks ImportTime="2025-09-23T15:51:53">
+			<OwnerA Name="InputDst" Prefix="TIPC^QueueSystem^QueueSystem Instance" Type="1">
+				<OwnerB Name="TINC^NC-Task 1^Objects^Group2 (CA Group)">
+					<Link VarA="MAIN.stGroup[2].NcToPlc^CA" TypeA="MC.CDT_MCTOPLC_GROUP_CA" InOutA="0" ParentTypeA="CDT_MCTOPLC_GROUP" GuidA="{260A4C07-588B-43A4-9DE1-0381D61130FD}" VarB="Group Outputs^ToPLC" RestoreInfo="ANotFound"/>
+				</OwnerB>
+			</OwnerA>
+			<OwnerA Name="OutputSrc" Prefix="TIPC^QueueSystem^QueueSystem Instance" Type="2">
+				<OwnerB Name="TINC^NC-Task 1^Objects^Group2 (CA Group)">
+					<Link VarA="MAIN.stGroup[2].PlcToNc^CA" TypeA="MC.CDT_PLCTOMC_GROUP_CA" InOutA="1" ParentTypeA="CDT_PLCTOMC_GROUP" GuidA="{BAE35DD4-8FAE-4745-9207-33776C056045}" VarB="Group Inputs^FromPLC" RestoreInfo="ANotFound"/>
+				</OwnerB>
+			</OwnerA>
+		</UnrestoredVarLinks>
 		<Contexts>
 			<Context>
 				<Id>0</Id>
@@ -44,21 +56,9 @@
 				<Link VarA="PlcTask2 Inputs^MAIN.stMover[4].NcToPlc" VarB="Outputs^ToPlc"/>
 				<Link VarA="PlcTask2 Outputs^MAIN.stMover[4].PlcToNc" VarB="Inputs^FromPlc"/>
 			</OwnerB>
-			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 5">
-				<Link VarA="PlcTask2 Inputs^MAIN.stMover[5].NcToPlc" VarB="Outputs^ToPlc"/>
-				<Link VarA="PlcTask2 Outputs^MAIN.stMover[5].PlcToNc" VarB="Inputs^FromPlc"/>
-			</OwnerB>
-			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 6">
-				<Link VarA="PlcTask2 Inputs^MAIN.stMover[6].NcToPlc" VarB="Outputs^ToPlc"/>
-				<Link VarA="PlcTask2 Outputs^MAIN.stMover[6].PlcToNc" VarB="Inputs^FromPlc"/>
-			</OwnerB>
 			<OwnerB Name="TINC^NC-Task 1^Objects^Group1 (CA Group)">
 				<Link VarA="PlcTask2 Inputs^MAIN.stGroup[1].NcToPlc^CA" VarB="Group Outputs^ToPLC"/>
 				<Link VarA="PlcTask2 Outputs^MAIN.stGroup[1].PlcToNc^CA" VarB="Group Inputs^FromPLC"/>
-			</OwnerB>
-			<OwnerB Name="TINC^NC-Task 1^Objects^Group2 (CA Group)">
-				<Link VarA="PlcTask2 Inputs^MAIN.stGroup[2].NcToPlc^CA" VarB="Group Outputs^ToPLC"/>
-				<Link VarA="PlcTask2 Outputs^MAIN.stGroup[2].PlcToNc^CA" VarB="Group Inputs^FromPLC"/>
 			</OwnerB>
 		</OwnerA>
 	</Mappings>

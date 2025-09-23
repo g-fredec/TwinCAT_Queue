@@ -1990,7 +1990,7 @@
 						<OTCID>#x02010020</OTCID>
 					</ManualConfig>
 					<Priority>1</Priority>
-					<CycleTime>1000000</CycleTime>
+					<CycleTime>4000000</CycleTime>
 				</Context>
 				<Context>
 					<Id>2</Id>
@@ -2016,7 +2016,7 @@
 				<Group Collapsed="true"><![CDATA[Diagnostics]]></Group>
 				<Group><![CDATA[Development]]></Group>
 				<Group Collapsed="true"><![CDATA[Advanced]]></Group>
-				<Group Collapsed="true"><![CDATA[Simulation]]></Group>
+				<Group><![CDATA[Simulation]]></Group>
 				<Group Collapsed="true"><![CDATA[Structure]]></Group>
 				<Group><![CDATA[NCT Inputs]]></Group>
 				<Group><![CDATA[Info]]></Group>
@@ -4090,7 +4090,7 @@
 				</Value>
 				<Value>
 					<Name>MoverSortOrder</Name>
-					<EnumText>Ascending</EnumText>
+					<EnumText>Descending</EnumText>
 				</Value>
 				<Value>
 					<Name>MinMechanicalMoverDistance</Name>
@@ -4362,11 +4362,11 @@
 				</Value>
 				<Value>
 					<Name>IsPositionNoiseEnabled</Name>
-					<EnumText>TRUE</EnumText>
+					<EnumText>FALSE</EnumText>
 				</Value>
 				<Value>
 					<Name>IsRandomStartUpEnabled</Name>
-					<EnumText>TRUE</EnumText>
+					<EnumText>FALSE</EnumText>
 				</Value>
 				<Value>
 					<Name>MoverDistance</Name>
@@ -4386,11 +4386,11 @@
 				</Value>
 				<Value>
 					<Name>PositionStartUpSimulationMode</Name>
-					<EnumText>UseRandomDistribution</EnumText>
+					<EnumText>UseMoverParameters</EnumText>
 				</Value>
 				<Value>
 					<Name>MoverIdStartUpSimulationMode</Name>
-					<EnumText>UseRandomDistribution</EnumText>
+					<EnumText>UseMoverParameters</EnumText>
 				</Value>
 				<Value>
 					<Name>RandomInitMode</Name>

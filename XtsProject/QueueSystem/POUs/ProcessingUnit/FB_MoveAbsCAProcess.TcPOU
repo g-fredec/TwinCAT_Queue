@@ -227,8 +227,10 @@ CASE _State OF
 END_CASE
 
 // FB Call
-_InternalMoveAbs[1](Axis:= _InternalAxisRef^, Gap:= XTSSettings.MoverGap);
-_InternalMoveAbs[2](Axis:= _InternalAxisRef^, Gap:= XTSSettings.MoverGap);]]></ST>
+_InternalMoveAbs[1](Axis:= _InternalAxisRef^, Gap:= XTSSettings.MoverGap, Direction:=Tc3_Mc3Definitions.MC_DIRECTION.mcDirectionPositive);
+_InternalMoveAbs[2](Axis:= _InternalAxisRef^, Gap:= XTSSettings.MoverGap, Direction:=Tc3_Mc3Definitions.MC_DIRECTION.mcDirectionPositive);
+
+]]></ST>
       </Implementation>
     </Method>
     <Method Name="setParameter" Id="{0173dd95-4dd6-4af2-ba26-32d48cbcc7c6}" FolderPath="Method\">
