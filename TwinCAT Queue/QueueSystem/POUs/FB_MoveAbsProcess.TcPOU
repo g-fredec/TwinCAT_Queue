@@ -77,7 +77,7 @@ configure := TRUE;]]></ST>
 	
 	
 	ENUM_InProcessState.CHECK_UNITMOVE:
-		IF _fbMoveAbs.Done OR _fbMoveAbs.CommandAborted  THEN		
+		IF _fbMoveAbs.Done THEN// OR _fbMoveAbs.CommandAborted  THEN		
 			_PositionIndex := _PositionIndex + 1;
 			
 			_fbMoveAbs(
