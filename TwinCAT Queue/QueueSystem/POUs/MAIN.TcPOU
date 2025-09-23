@@ -102,6 +102,7 @@ Axis5ProcessingUnit.setParameter(
 			ProcessPositonData_Axis2:= Settings.aPositionData[5,3], 
 			ProcessPositonData_Axis3:= Settings.aPositionData[5,4], 
 			ProcessPositonData_Axis4:= Settings.aPositionData[5,5]);
+Axis5ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
 			
 // For Axis6 Processing Unit Settings
 Axis6ProcessingUnit.setQueue(PreviousQueue:=ADR(Process1Queue), NextQueue:=ADR(Process2Queue));
@@ -115,6 +116,7 @@ Axis6ProcessingUnit.setParameter(
 			ProcessPositonData_Axis2:= Settings.aPositionData[5,3], 
 			ProcessPositonData_Axis3:= Settings.aPositionData[5,4], 
 			ProcessPositonData_Axis4:= Settings.aPositionData[5,5]);
+Axis6ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
 
 xInit := FALSE;]]></ST>
       </Implementation>

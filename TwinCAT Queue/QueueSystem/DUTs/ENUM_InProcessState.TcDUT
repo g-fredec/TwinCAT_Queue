@@ -6,13 +6,12 @@
 {attribute 'to_string'}
 TYPE ENUM_InProcessState :
 (
-	INITIALIZE 			:= 0,
-	CheckPushDone		:= 1,
-	MoveUnit			:= 2,
-	CheckUnitMoveDone	:= 3,
-	WaitingProcess		:= 4,
-	ReturnUnit			:= 5,
-	CheckUnitReturnDone	:= 6
+	INITIALIZE,
+	MOVEUNIT,
+	CHECK_UNITMOVE,
+	WAITINGPROCESS,
+	RETURNUNIT,
+	CHECK_UNITRETURN
 );
 END_TYPE
 ]]></Declaration>

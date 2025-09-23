@@ -12,7 +12,8 @@ VAR
 	_InternalAxisRef: POINTER TO AXIS_REF;
 	_InternalMoveAbs: ARRAY[1..2] OF MC_MoveAbsolute;
 	_Index			: INT:=1;
-	
+	_PullCheck		: BOOL;
+	_PushCheck		: BOOL;
 	
 	// For Processing Unit
 	_fbMoveAbs	: MC_MoveAbsolute;
@@ -28,6 +29,20 @@ END_VAR
     </Implementation>
     <Folder Name="Method" Id="{1f8d68dc-0576-4d5e-b0cf-ad25f4b5cc88}" />
     <Folder Name="Property" Id="{a0a05115-4612-4cc1-85f1-1cbc33ab5bd2}" />
+    <Method Name="configure" Id="{6ed814ff-85cd-4c5b-b9e0-cd82e0d936ee}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD configure : BOOL
+VAR_INPUT
+	PullCheck	: BOOL; // if TRUE, Check Done After Pull
+	PushCheck	: BOOL; // if TRUE, Check Done After Push
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_PullCheck := PullCheck;
+_PushCheck := PushCheck;
+
+configure := TRUE;]]></ST>
+      </Implementation>
+    </Method>
     <Property Name="inState" Id="{97815560-68e5-4716-9b04-4cede052a374}" FolderPath="Property\">
       <Declaration><![CDATA[PROPERTY inState : ENUM_InProcessState]]></Declaration>
       <Get Name="Get" Id="{8b1bb546-9c15-4ed9-a21a-3fd399dd76a6}">
@@ -48,27 +63,20 @@ END_VAR
 			_PositionIndex := 1;
 		END_IF
 		
-		_InState := ENUM_InProcessState.CheckPushDone;
+		_InState := ENUM_InProcessState.MOVEUNIT;
 		
 		
-	ENUM_InProcessState.CheckPushDone:
-		IF _InternalMoveAbs[_Index].Done THEN
-			_InState := ENUM_InProcessState.MoveUnit;
-		END_IF
-		
-		
-	ENUM_InProcessState.MoveUnit:
+	ENUM_InProcessState.MOVEUNIT:
 		_fbMoveAbs(
 			Axis:= _stAxis, 
 			Execute:= TRUE, 
 			Position:= _ProcessPositonData[_PositionIndex].Position, 
 			Velocity:= _ProcessPositonData[_PositionIndex].Velocity);
 			
-		_InState := ENUM_InProcessState.CheckUnitMoveDone;
+		_InState := ENUM_InProcessState.CHECK_UNITMOVE;
 	
 	
-	ENUM_InProcessState.CheckUnitMoveDone:
-
+	ENUM_InProcessState.CHECK_UNITMOVE:
 		IF _fbMoveAbs.Done OR _fbMoveAbs.CommandAborted  THEN		
 			_PositionIndex := _PositionIndex + 1;
 			
@@ -76,31 +84,31 @@ END_VAR
 				Axis:= _stAxis, 
 				Execute:= FALSE); 
 				
-			_InState := ENUM_InProcessState.WaitingProcess;
+			_InState := ENUM_InProcessState.WAITINGPROCESS;
 		END_IF
 		
 		
-	ENUM_InProcessState.WaitingProcess:
+	ENUM_InProcessState.WAITINGPROCESS:
 		_fbTON(IN:=TRUE, PT:=T#2S);
 		
 		IF _fbTON.Q THEN
 			_fbTON(IN:=FALSE);
 			
-			_InState := ENUM_InProcessState.ReturnUnit;
+			_InState := ENUM_InProcessState.RETURNUNIT;
 		END_IF
 	
 	
-	ENUM_InProcessState.ReturnUnit:
+	ENUM_InProcessState.RETURNUNIT:
 		_fbMoveAbs(
 			Axis:= _stAxis, 
 			Execute:= TRUE, 
 			Position:= _ProcessPositonData[0].Position, 
 			Velocity:= _ProcessPositonData[0].Velocity);
 			
-		_InState := ENUM_InProcessState.CheckUnitReturnDone;
+		_InState := ENUM_InProcessState.CHECK_UNITRETURN;
 		
 
-	ENUM_InProcessState.CheckUnitReturnDone:
+	ENUM_InProcessState.CHECK_UNITRETURN:
 		IF _fbMoveAbs.Done OR _fbMoveAbs.CommandAborted THEN		
 			_fbMoveAbs(
 				Axis:= _stAxis, 
@@ -136,22 +144,34 @@ CASE _State OF
 		
 		// Enqueue To InternalQueue and Move
 		_InternalQueue.enqueue(_InternalAxisRef);
-		_InternalMoveAbs[_Index](
+		_InternalMoveAbs[1](
 				Axis:= _InternalAxisRef^, 
 				Execute:= TRUE, 
 				Position:= _PullPosition.Position, 
 				Velocity:= _PullPosition.Velocity);
 				
-		_State := ENUM_ProcessState.PROCESSING;
+		_State := ENUM_ProcessState.PULL_CHECK;
+		
+		
+	ENUM_ProcessState.PULL_CHECK:
+		IF NOT(_PullCheck) AND _InternalMoveAbs[1].Active THEN
+			_InternalMoveAbs[1](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.PROCESSING;
+		END_IF
+		
+		IF _InternalMoveAbs[1].Done THEN
+			_InternalMoveAbs[1](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.PROCESSING;
+		END_IF
 		
 		
 	ENUM_ProcessState.PROCESSING:
-		IF _InternalMoveAbs[_Index].Active THEN
-			_InternalMoveAbs[_Index](
-					Axis:= _InternalAxisRef^, 
-					Execute:= FALSE);
-		END_IF
-	
 		IF THIS^.process() THEN
 			_State := ENUM_ProcessState.PUSH_TONEXT;
 		END_IF
@@ -161,31 +181,55 @@ CASE _State OF
 		// Dequeue From InternalQueue
 		_InternalAxisRef := _InternalQueue.dequeue();
 		
-		// Enqueue To NextQueue And Move
-		_NextQueue^.enqueue(_InternalAxisRef);
-		_InternalMoveAbs[_Index](
-				Axis:= _InternalAxisRef^, 
-				Execute:= TRUE, 
-				Position:= _PushPosition.Position, 
-				Velocity:= _PushPosition.Velocity);
+		// Enqueue To NextQueue And Move, if PushCheck = FALSE
+		IF NOT(_PushCheck) THEN
+			_NextQueue^.enqueue(_InternalAxisRef);
+			
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= TRUE, 
+					Position:= _PushPosition.Position, 
+					Velocity:= _PushPosition.Velocity);
+					
+			_State := ENUM_ProcessState.PUSH_CHECK;
+		END_IF
 		
-		_State := ENUM_ProcessState.ENDPROCESS;
-		
+		// Not Enqueue Just Move, if PushCheck = TRUE. Enqueue At PUSH_CHECK State
+		IF _PushCheck THEN 
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= TRUE, 
+					Position:= _PushPosition.Position, 
+					Velocity:= _PushPosition.Velocity);
+					
+			_State := ENUM_ProcessState.PUSH_CHECK;
+		END_IF
 	
-	ENUM_ProcessState.ENDPROCESS:
-		// Normally -> Active, AtEndPoint -> Done, Pulled by Next Queue -> CommandAborted
-		IF _InternalMoveAbs[_Index].Active OR _InternalMoveAbs[_Index].Done OR _InternalMoveAbs[_Index].CommandAborted THEN
-			_InternalMoveAbs[_Index](
+	
+	ENUM_ProcessState.PUSH_CHECK:
+		// Active -> Normally, CommandAborted -> When Be Pulled By NextQueue
+		IF NOT(_PushCheck) AND (_InternalMoveAbs[2].Active OR _InternalMoveAbs[2].CommandAborted) THEN
+			_InternalMoveAbs[2](
 					Axis:= _InternalAxisRef^, 
 					Execute:= FALSE);
 					
-			_Index := _Index + 1;
-			IF _Index=3 THEN
-				_Index := 1;
-			END_IF
-			
-			_State := ENUM_ProcessState.INITIALIZE;
+			_State := ENUM_ProcessState.ENDPROCESS;
 		END_IF
+		
+		IF _InternalMoveAbs[2].Done THEN
+			_NextQueue^.enqueue(_InternalAxisRef);
+			
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.ENDPROCESS;
+		END_IF
+		
+	
+	ENUM_ProcessState.ENDPROCESS:	
+		_State := ENUM_ProcessState.INITIALIZE;
+		
 	
 END_CASE
 
@@ -216,7 +260,9 @@ _ProcessPositonData[0] := ProcessPositonData_Return;
 _ProcessPositonData[1] := ProcessPositonData_Axis1;
 _ProcessPositonData[2] := ProcessPositonData_Axis2;
 _ProcessPositonData[3] := ProcessPositonData_Axis3;
-_ProcessPositonData[4] := ProcessPositonData_Axis4;]]></ST>
+_ProcessPositonData[4] := ProcessPositonData_Axis4;
+
+setParameter := TRUE;]]></ST>
       </Implementation>
     </Method>
     <Property Name="State" Id="{373df7ab-8b3e-48bb-ab6b-5a41e0d410e7}" FolderPath="Property\">
