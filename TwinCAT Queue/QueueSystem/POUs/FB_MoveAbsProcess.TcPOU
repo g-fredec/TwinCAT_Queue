@@ -3,27 +3,41 @@
   <POU Name="FB_MoveAbsProcess" Id="{8b88b5f7-43b4-4279-a88a-c6cf23501144}" SpecialFunc="None">
     <Declaration><![CDATA[FUNCTION_BLOCK FB_MoveAbsProcess EXTENDS FB_ProcessUnit
 VAR
+	// Common
+	_State			: ENUM_ProcessState;
+	_InState		: ENUM_InProcessState;
+
+
+	// For Transport System By Queue
+	_InternalAxisRef: POINTER TO AXIS_REF;
+	_InternalMoveAbs: ARRAY[1..2] OF MC_MoveAbsolute;
+	_Index			: INT:=1;
+	
+	
+	// For Processing Unit
 	_fbMoveAbs	: MC_MoveAbsolute;
 	_stAxis		: AXIS_REF;
 	_ProcessPositonData	: ARRAY[0..4] OF ST_PositionData;
-	
-	_InState		: ENUM_InProcessState;
 	_PositionIndex	: INT:=1;
 	_fbTON			: TON;
+	
 END_VAR
 ]]></Declaration>
     <Implementation>
       <ST><![CDATA[]]></ST>
     </Implementation>
-    <Method Name="init" Id="{98449427-fba5-4d89-aa93-e775f66c2176}">
-      <Declaration><![CDATA[METHOD init : BOOL
-]]></Declaration>
-      <Implementation>
-        <ST><![CDATA[// Initialize ProcessUnit
-init := TRUE;]]></ST>
-      </Implementation>
-    </Method>
-    <Method Name="process" Id="{0a4acab9-8ada-4dc5-a044-7a77d0f81221}">
+    <Folder Name="Method" Id="{1f8d68dc-0576-4d5e-b0cf-ad25f4b5cc88}" />
+    <Folder Name="Property" Id="{a0a05115-4612-4cc1-85f1-1cbc33ab5bd2}" />
+    <Property Name="inState" Id="{97815560-68e5-4716-9b04-4cede052a374}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY inState : ENUM_InProcessState]]></Declaration>
+      <Get Name="Get" Id="{8b1bb546-9c15-4ed9-a21a-3fd399dd76a6}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[inState := _InState;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="process" Id="{0a4acab9-8ada-4dc5-a044-7a77d0f81221}" FolderPath="Method\">
       <Declaration><![CDATA[METHOD process : BOOL]]></Declaration>
       <Implementation>
         <ST><![CDATA[CASE _InState OF
@@ -101,7 +115,89 @@ END_CASE
 _fbMoveAbs(Axis:= _stAxis);]]></ST>
       </Implementation>
     </Method>
-    <Method Name="setParameter" Id="{c2b25684-b47e-4bbc-bbcf-33fd70c46f3d}">
+    <Method Name="run" Id="{4e359642-3bda-4df6-a0f8-14e8bfd59d3f}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD run : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Need Cyclic Call
+CASE _State OF
+	ENUM_ProcessState.INITIALIZE:
+		IF THIS^.init()THEN
+			_State := ENUM_ProcessState.PULL_FROMPREVIOUS;
+		END_IF
+		
+		
+	ENUM_ProcessState.PULL_FROMPREVIOUS:
+		IF _PreviousQueue^.isEmpty() THEN
+			RETURN;
+		END_IF
+		
+		// Dequeue From PreviousQueue
+		_InternalAxisRef := _PreviousQueue^.dequeue();
+		
+		// Enqueue To InternalQueue and Move
+		_InternalQueue.enqueue(_InternalAxisRef);
+		_InternalMoveAbs[_Index](
+				Axis:= _InternalAxisRef^, 
+				Execute:= TRUE, 
+				Position:= _PullPosition.Position, 
+				Velocity:= _PullPosition.Velocity);
+				
+		_State := ENUM_ProcessState.PROCESSING;
+		
+		
+	ENUM_ProcessState.PROCESSING:
+		IF _InternalMoveAbs[_Index].Active THEN
+			_InternalMoveAbs[_Index](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+		END_IF
+	
+		IF THIS^.process() THEN
+			_State := ENUM_ProcessState.PUSH_TONEXT;
+		END_IF
+		
+		
+	ENUM_ProcessState.PUSH_TONEXT:
+		// Dequeue From InternalQueue
+		_InternalAxisRef := _InternalQueue.dequeue();
+		
+		// Enqueue To NextQueue And Move
+		_NextQueue^.enqueue(_InternalAxisRef);
+		_InternalMoveAbs[_Index](
+				Axis:= _InternalAxisRef^, 
+				Execute:= TRUE, 
+				Position:= _PushPosition.Position, 
+				Velocity:= _PushPosition.Velocity);
+		
+		_State := ENUM_ProcessState.ENDPROCESS;
+		
+	
+	ENUM_ProcessState.ENDPROCESS:
+		// Normally -> Active, AtEndPoint -> Done, Pulled by Next Queue -> CommandAborted
+		IF _InternalMoveAbs[_Index].Active OR _InternalMoveAbs[_Index].Done OR _InternalMoveAbs[_Index].CommandAborted THEN
+			_InternalMoveAbs[_Index](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_Index := _Index + 1;
+			IF _Index=3 THEN
+				_Index := 1;
+			END_IF
+			
+			_State := ENUM_ProcessState.INITIALIZE;
+		END_IF
+	
+END_CASE
+
+// FB Call
+_InternalMoveAbs[1](Axis:= _InternalAxisRef^);
+_InternalMoveAbs[2](Axis:= _InternalAxisRef^);
+
+
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setParameter" Id="{c2b25684-b47e-4bbc-bbcf-33fd70c46f3d}" FolderPath="Method\">
       <Declaration><![CDATA[METHOD setParameter : BOOL
 VAR_IN_OUT
 	stAxis	: AXIS_REF;
@@ -123,5 +219,14 @@ _ProcessPositonData[3] := ProcessPositonData_Axis3;
 _ProcessPositonData[4] := ProcessPositonData_Axis4;]]></ST>
       </Implementation>
     </Method>
+    <Property Name="State" Id="{373df7ab-8b3e-48bb-ab6b-5a41e0d410e7}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY State : ENUM_ProcessState]]></Declaration>
+      <Get Name="Get" Id="{6700d2fd-b53f-41d3-aaa4-8831e51d2410}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
   </POU>
 </TcPlcObject>
