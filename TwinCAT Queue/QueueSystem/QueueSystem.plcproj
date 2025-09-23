@@ -38,19 +38,19 @@
     <Compile Include="PlcTask.TcTTO">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\FB_AxisQueue.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\FB_MoveAbsProcess.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\FB_ProcessUnit.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Include="POUs\FB_QueueAbstract.TcPOU">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Include="POUs\MAIN.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\ProcessingUnit\FB_MoveAbsProcess.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\ProcessingUnit\FB_ProcessUnit.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\QueueSystem\FB_AxisQueue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\QueueSystem\FB_QueueAbstract.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\RecipeManager.TcRMO">
@@ -67,6 +67,8 @@
   <ItemGroup>
     <Folder Include="DUTs" />
     <Folder Include="GVLs" />
+    <Folder Include="POUs\ProcessingUnit" />
+    <Folder Include="POUs\QueueSystem" />
     <Folder Include="VISUs" />
     <Folder Include="POUs" />
   </ItemGroup>
