@@ -1,0 +1,171 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{457f65c1-8620-4d43-8591-4867bc27470b}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	// Common
+	stAxis		: ARRAY[1..Settings.MAX_AXISNUMBER] OF AXIS_REF;
+	Process0Queue: FB_AxisQueue;
+	Process1Queue: FB_AxisQueue;
+	Process2Queue: FB_AxisQueue;
+	i			: INT;
+	
+	// Unit Test Operation
+	xEnqueue	: ARRAY[1..4] OF BOOL;
+	xDequeue	: BOOL;
+	xInitialize	: BOOL;
+	xError		: BOOL;
+	xErrorCheck : BOOL;
+	AxisQueue	: FB_AxisQueue;
+	AxisPointer	: POINTER TO AXIS_REF;
+	
+	
+	// Axis Moving System
+	xEnable		: BOOL;
+	xCycleExe	: BOOL;
+	fbPower		: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_Power;
+	fbReadStatus: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_ReadStatus;
+	Axis5ProcessingUnit: FB_MoveAbsCAProcess;
+	Axis6ProcessingUnit: FB_MoveAbsCAProcess;
+	iState		: INT;
+	xInit		: BOOL;
+	
+	// XTS System
+	stMover			: ARRAY[1..XTSSettings.MAX_MOVERNUMBER] OF AXIS_REF;
+	stGroup			: ARRAY[1..XTSSettings.MAX_LOOPNUMBER] OF AXES_GROUP_REF;
+	fbAddGroup		: ARRAY[1..XTSSettings.MAX_MOVERNUMBER] OF MC_AddAxisToGroup;
+	fbGroupEnable	: ARRAY[1..XTSSettings.MAX_LOOPNUMBER] OF MC_GroupEnable;
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// For Unit Test
+IF xInitialize THEN
+	IF AxisQueue.init() THEN
+		xInitialize := FALSE;
+	END_IF
+END_IF
+
+FOR i:=1 TO 4 DO
+	IF xEnqueue[i] THEN
+		IF AxisQueue.enqueue(ADR(stAxis[i])) THEN
+			xEnqueue[i] := FALSE;
+		END_IF
+	END_IF
+END_FOR
+
+IF xDequeue THEN
+	AxisPointer := AxisQueue.dequeue();
+	xDequeue := FALSE;
+END_IF
+
+IF xErrorCheck THEN
+	xError := AxisQueue.isErrorState;
+	xErrorCheck := FALSE;
+END_IF
+
+// Create Axis Moving System
+AxisMovingByQueue();]]></ST>
+    </Implementation>
+    <Folder Name="SubAction" Id="{6fcc3b38-2ad7-423d-a1f6-2dc9e7978506}" />
+    <Action Name="AxisMovingByQueue" Id="{ee41e3b5-28c9-4dbf-96d0-0d710141b346}">
+      <Implementation>
+        <ST><![CDATA[// PowerOn 
+Power();
+
+// Group Enable (CATION: Do After Initialize) 
+Group();
+
+// Initialize -> Add Process0Queue, SetParameters
+IF xInit THEN
+	Initialize();
+END_IF
+
+IF xCycleExe THEN
+	Axis5ProcessingUnit.run();
+	Axis6ProcessingUnit.run();
+END_IF]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Group" Id="{cd85e9ee-7e00-42ad-a729-48f32420066d}" FolderPath="SubAction\">
+      <Implementation>
+        <ST><![CDATA[FOR i:=1 TO XTSSettings.MAX_LOOPNUMBER DO
+	fbGroupEnable[i](
+		AxesGroup:= stGroup[i], 
+		Execute:= TRUE);
+END_FOR]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Initialize" Id="{b3d60c3d-7928-49bf-8fdf-4ff5ece7f547}" FolderPath="SubAction\">
+      <Implementation>
+        <ST><![CDATA[IF NOT(Process0Queue.init()) THEN
+	RETURN;
+END_IF
+
+
+// Enqueue First Queue
+FOR i:=1 TO 4 DO
+	Process0Queue.enqueue(ADR(stAxis[i]));
+END_FOR
+
+
+// For Axis5 Processing Unit Settings
+Axis5ProcessingUnit.setQueue(PreviousQueue:=ADR(Process0Queue), NextQueue:=ADR(Process1Queue));
+Axis5ProcessingUnit.setPositionData(
+			PullPosition:=Settings.aPositionData[1,3],
+			PushPosition:=Settings.aPositionData[1,4]);
+Axis5ProcessingUnit.setParameter(
+			stAxis:= ADR(stAxis[5]), 
+			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
+			ProcessPositonData_Axis1:= Settings.aPositionData[5,2]);
+Axis5ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
+			
+
+// For Axis6 Processing Unit Settings
+Axis6ProcessingUnit.setQueue(PreviousQueue:=ADR(Process1Queue), NextQueue:=ADR(Process2Queue));
+Axis6ProcessingUnit.setPositionData(
+			PullPosition:=Settings.aPositionData[1,5],
+			PushPosition:=Settings.aPositionData[1,6]);
+Axis6ProcessingUnit.setParameter(
+			stAxis:= ADR(stAxis[6]), 
+			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
+			ProcessPositonData_Axis1:= Settings.aPositionData[5,2]);
+Axis6ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
+
+// XTS Group Add
+FOR i:=1 TO 4 DO
+	fbAddGroup[i](
+		AxesGroup:= stGroup[1], 
+		Axis:= stMover[i], 
+		Execute:= TRUE, 
+		IdentInGroup:= UDINT_TO_IDENTINGROUP(TO_UDINT(i-1)));
+END_FOR
+
+FOR i:=5 TO 6 DO
+	fbAddGroup[i](
+		AxesGroup:= stGroup[2], 
+		Axis:= stMover[i], 
+		Execute:= TRUE, 
+		IdentInGroup:= UDINT_TO_IDENTINGROUP(TO_UDINT(i-5)));
+END_FOR
+
+
+// End of Initializing
+xInit := FALSE;]]></ST>
+      </Implementation>
+    </Action>
+    <Action Name="Power" Id="{8cf3c392-ffde-4f5d-9052-967fdc7a58d5}" FolderPath="SubAction\">
+      <Implementation>
+        <ST><![CDATA[FOR i:=1 TO Settings.MAX_AXISNUMBER DO
+	fbPower[i](
+		Axis:= stAxis[i], 
+		Enable:= xEnable, 
+		Enable_Positive:= xEnable, 
+		Enable_Negative:= xEnable, 
+		Override:= 100);
+	fbReadStatus[i](Axis:= stAxis[i], Enable:=TRUE);
+END_FOR]]></ST>
+      </Implementation>
+    </Action>
+  </POU>
+</TcPlcObject>

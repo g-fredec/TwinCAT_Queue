@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<TcSmItem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.beckhoff.com/schemas/2012/07/TcSmProject" TcSmVersion="1.0" TcVersion="3.1.4026.18" ClassName="CTComPlcObjDef">
+	<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" XtvPath="QueueSystem\QueueSystem Instance.xtv" TmcPath="QueueSystem\QueueSystem.tmc">
+		<Name>__FILENAME__</Name>
+		<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
+		<Contexts>
+			<Context>
+				<Id>0</Id>
+				<Name>PlcTask2</Name>
+				<ManualConfig>
+					<OTCID>#x02010030</OTCID>
+				</ManualConfig>
+				<Priority>20</Priority>
+				<CycleTime>10000000</CycleTime>
+			</Context>
+		</Contexts>
+		<TaskPouOids>
+			<TaskPouOid Prio="20" OTCID="#x08502002"/>
+		</TaskPouOids>
+	</Instance>
+	<Mappings>
+		<OwnerA>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Axis 5">
+				<Link VarA="PlcTask2 Inputs^MAIN.stAxis[5].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stAxis[5].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Axis 6">
+				<Link VarA="PlcTask2 Inputs^MAIN.stAxis[6].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stAxis[6].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 1">
+				<Link VarA="PlcTask2 Inputs^MAIN.stMover[1].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stMover[1].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 2">
+				<Link VarA="PlcTask2 Inputs^MAIN.stMover[2].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stMover[2].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 3">
+				<Link VarA="PlcTask2 Inputs^MAIN.stMover[3].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stMover[3].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 4">
+				<Link VarA="PlcTask2 Inputs^MAIN.stMover[4].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stMover[4].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 5">
+				<Link VarA="PlcTask2 Inputs^MAIN.stMover[5].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stMover[5].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Axes^Mover Axis 6">
+				<Link VarA="PlcTask2 Inputs^MAIN.stMover[6].NcToPlc" VarB="Outputs^ToPlc"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stMover[6].PlcToNc" VarB="Inputs^FromPlc"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Objects^Group1 (CA Group)">
+				<Link VarA="PlcTask2 Inputs^MAIN.stGroup[1].NcToPlc^CA" VarB="Group Outputs^ToPLC"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stGroup[1].PlcToNc^CA" VarB="Group Inputs^FromPLC"/>
+			</OwnerB>
+			<OwnerB Name="TINC^NC-Task 1^Objects^Group2 (CA Group)">
+				<Link VarA="PlcTask2 Inputs^MAIN.stGroup[2].NcToPlc^CA" VarB="Group Outputs^ToPLC"/>
+				<Link VarA="PlcTask2 Outputs^MAIN.stGroup[2].PlcToNc^CA" VarB="Group Inputs^FromPLC"/>
+			</OwnerB>
+		</OwnerA>
+	</Mappings>
+</TcSmItem>
