@@ -96,7 +96,7 @@ Axis5ProcessingUnit.setPositionData(
 			PullPosition:=Settings.aPositionData[1,3],
 			PushPosition:=Settings.aPositionData[1,4]);
 Axis5ProcessingUnit.setParameter(
-			stAxis:= stAxis[5], 
+			stAxis:= ADR(stAxis[5]), 
 			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
 			ProcessPositonData_Axis1:= Settings.aPositionData[5,2], 
 			ProcessPositonData_Axis2:= Settings.aPositionData[5,3], 
@@ -110,7 +110,7 @@ Axis6ProcessingUnit.setPositionData(
 			PullPosition:=Settings.aPositionData[1,5],
 			PushPosition:=Settings.aPositionData[1,6]);
 Axis6ProcessingUnit.setParameter(
-			stAxis:= stAxis[6], 
+			stAxis:= ADR(stAxis[6]), 
 			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
 			ProcessPositonData_Axis1:= Settings.aPositionData[5,2], 
 			ProcessPositonData_Axis2:= Settings.aPositionData[5,3], 

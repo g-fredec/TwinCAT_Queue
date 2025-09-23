@@ -17,7 +17,7 @@ VAR
 	
 	// For Processing Unit
 	_fbMoveAbs	: MC_MoveAbsolute;
-	_stAxis		: AXIS_REF;
+	_stAxis		: POINTER TO AXIS_REF;
 	_ProcessPositonData	: ARRAY[0..4] OF ST_PositionData;
 	_PositionIndex	: INT:=1;
 	_fbTON			: TON;
@@ -68,7 +68,7 @@ configure := TRUE;]]></ST>
 		
 	ENUM_InProcessState.MOVEUNIT:
 		_fbMoveAbs(
-			Axis:= _stAxis, 
+			Axis:= _stAxis^, 
 			Execute:= TRUE, 
 			Position:= _ProcessPositonData[_PositionIndex].Position, 
 			Velocity:= _ProcessPositonData[_PositionIndex].Velocity);
@@ -77,11 +77,11 @@ configure := TRUE;]]></ST>
 	
 	
 	ENUM_InProcessState.CHECK_UNITMOVE:
-		IF _fbMoveAbs.Done THEN// OR _fbMoveAbs.CommandAborted  THEN		
+		IF _fbMoveAbs.Done THEN	
 			_PositionIndex := _PositionIndex + 1;
 			
 			_fbMoveAbs(
-				Axis:= _stAxis, 
+				Axis:= _stAxis^, 
 				Execute:= FALSE); 
 				
 			_InState := ENUM_InProcessState.WAITINGPROCESS;
@@ -100,7 +100,7 @@ configure := TRUE;]]></ST>
 	
 	ENUM_InProcessState.RETURNUNIT:
 		_fbMoveAbs(
-			Axis:= _stAxis, 
+			Axis:= _stAxis^, 
 			Execute:= TRUE, 
 			Position:= _ProcessPositonData[0].Position, 
 			Velocity:= _ProcessPositonData[0].Velocity);
@@ -109,9 +109,9 @@ configure := TRUE;]]></ST>
 		
 
 	ENUM_InProcessState.CHECK_UNITRETURN:
-		IF _fbMoveAbs.Done OR _fbMoveAbs.CommandAborted THEN		
+		IF _fbMoveAbs.Done THEN		
 			_fbMoveAbs(
-				Axis:= _stAxis, 
+				Axis:= _stAxis^, 
 				Execute:= FALSE); 
 				
 			process := TRUE;
@@ -120,7 +120,7 @@ configure := TRUE;]]></ST>
 END_CASE
 
 // FB_Call
-_fbMoveAbs(Axis:= _stAxis);]]></ST>
+_fbMoveAbs(Axis:= _stAxis^);]]></ST>
       </Implementation>
     </Method>
     <Method Name="run" Id="{4e359642-3bda-4df6-a0f8-14e8bfd59d3f}" FolderPath="Method\">
@@ -243,10 +243,8 @@ _InternalMoveAbs[2](Axis:= _InternalAxisRef^);
     </Method>
     <Method Name="setParameter" Id="{c2b25684-b47e-4bbc-bbcf-33fd70c46f3d}" FolderPath="Method\">
       <Declaration><![CDATA[METHOD setParameter : BOOL
-VAR_IN_OUT
-	stAxis	: AXIS_REF;
-END_VAR
 VAR_INPUT
+	stAxis	: POINTER TO AXIS_REF;
 	ProcessPositonData_Return : ST_PositionData;
 	ProcessPositonData_Axis1 : ST_PositionData;
 	ProcessPositonData_Axis2 : ST_PositionData;
