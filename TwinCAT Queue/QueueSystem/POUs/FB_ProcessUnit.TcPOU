@@ -24,15 +24,6 @@ END_VAR
 init := TRUE;]]></ST>
       </Implementation>
     </Method>
-    <Property Name="inState" Id="{97815560-68e5-4716-9b04-4cede052a374}" FolderPath="Property\">
-      <Declaration><![CDATA[PROPERTY inState : ENUM_ProcessState]]></Declaration>
-      <Get Name="Get" Id="{8b1bb546-9c15-4ed9-a21a-3fd399dd76a6}">
-        <Declaration><![CDATA[]]></Declaration>
-        <Implementation>
-          <ST><![CDATA[inState := _State;]]></ST>
-        </Implementation>
-      </Get>
-    </Property>
     <Method Name="process" Id="{ec774c19-9f5a-4e35-acc8-277fa0d78e9f}" FolderPath="Method\">
       <Declaration><![CDATA[METHOD ABSTRACT process : BOOL]]></Declaration>
       <Implementation>
