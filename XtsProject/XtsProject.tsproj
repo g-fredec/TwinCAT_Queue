@@ -3,16 +3,11 @@
 	<Project ProjectGUID="{408441E4-1363-4EA8-8D82-9E72FA07F76D}" TargetNetId="199.4.42.250.1.1" Target64Bit="true" ShowHideConfigurations="#x3c6">
 		<System>
 			<Settings MaxCpus="64" NonWinCpus="63">
-				<Cpu CpuId="1" BaseTime="2500"/>
-				<Cpu CpuId="2" BaseTime="2500"/>
-				<Cpu CpuId="3" BaseTime="2500"/>
+				<Cpu CpuId="1"/>
 			</Settings>
 			<Tasks>
-				<Task Id="2" Priority="1" CycleTime="10000" AmsPort="350" Affinity="#x00000004" AdtTasks="true">
+				<Task Id="2" Priority="1" CycleTime="40000" AmsPort="350" AdtTasks="true">
 					<Name>XTS Task 1</Name>
-				</Task>
-				<Task Id="1" Priority="2" CycleTime="10000" AmsPort="351" Affinity="#x00000008" AdtTasks="true">
-					<Name>XTS Task 2</Name>
 				</Task>
 				<Task Id="3" Priority="20" CycleTime="100000" AmsPort="352" AdtTasks="true">
 					<Name>PlcTask2</Name>
@@ -23,7 +18,6 @@
 				</Task>
 			</Tasks>
 			<Modules>
-				<Module File="XTS ProcessingUnit 2.xti"/>
 				<Module File="XTS ProcessingUnit 1.xti"/>
 				<Module File="XTS Parameter Set 1.xti"/>
 			</Modules>
@@ -42,7 +36,6 @@
 	</Project>
 	<Mappings>
 		<MappingInfo Identifier="{05000010-2002-0850-1000-120500205008}" Id="#x02030020" Watchdog="14000000040000000400000004000000"/>
-		<MappingInfo Identifier="{05000010-2002-0850-2000-120500205008}" Id="#x02030030" Watchdog="14000000040000000400000004000000"/>
-		<MappingInfo Identifier="{05000010-2002-0850-7000-040300205008}" Id="#x02030010" Watchdog="14000000040000000400000004000000"/>
+		<MappingInfo Identifier="{05000010-2002-0850-7000-040300205008}" Id="#x02030010" Watchdog="05000000040000000400000004000000"/>
 	</Mappings>
 </TcSmProject>

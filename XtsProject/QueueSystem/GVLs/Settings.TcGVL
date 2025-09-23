@@ -3,7 +3,7 @@
   <GVL Name="Settings" Id="{e301a088-77e9-4d6d-8cb2-42001714a9bc}">
     <Declaration><![CDATA[{attribute 'qualified_only'}
 VAR_GLOBAL CONSTANT
-	MAX_AXISNUMBER	: INT:=8;
+	MAX_AXISNUMBER	: INT:=6;
 	MAX_POSITIONNUMBER	: INT:=6;
 END_VAR
 

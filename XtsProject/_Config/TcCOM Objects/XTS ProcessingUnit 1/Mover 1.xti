@@ -593,7 +593,7 @@
 						<OTCID>#x02010020</OTCID>
 					</ManualConfig>
 					<Priority>1</Priority>
-					<CycleTime>250000</CycleTime>
+					<CycleTime>4000000</CycleTime>
 				</Context>
 			</Contexts>
 			<Interfaces>
@@ -1192,7 +1192,7 @@
 				</Value>
 				<Value>
 					<Name>SimulatedStartUpPosition</Name>
-					<Value>0</Value>
+					<Value>2500</Value>
 				</Value>
 				<Value>
 					<Name>SimulatedStartUpId</Name>

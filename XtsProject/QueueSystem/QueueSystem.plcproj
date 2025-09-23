@@ -48,6 +48,9 @@
     <Compile Include="POUs\ProcessingUnit\FB_MoveAbsCAProcess.TcPOU">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="POUs\ProcessingUnit\FB_MoveAbsCAReturn.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="POUs\ProcessingUnit\FB_MoveAbsProcess.TcPOU">
       <SubType>Code</SubType>
     </Compile>
