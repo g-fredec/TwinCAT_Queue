@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_PositionData" Id="{43deec07-69b1-4a9d-835c-eb792ed5d24c}">
+    <Declaration><![CDATA[TYPE ST_PositionData :
+STRUCT
+	Position	: LREAL;
+	Velocity	: LREAL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>
