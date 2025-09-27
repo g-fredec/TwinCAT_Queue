@@ -60,21 +60,12 @@ enqueue := TRUE;]]></ST>
 ]]></Declaration>
       <Implementation>
         <ST><![CDATA[// Initialize Queue
-
-// Check isEmpty
-IF THIS^.isEmpty() THEN
-	_head := 0;
-	_tail := 0;
-	_Error := FALSE;
+_head := 0;
+_tail := 0;
+_Error := FALSE;
+MEMSET(ADR(_Queue), 0, SIZEOF(_Queue));
 	
-	init := TRUE;
-ELSE
-	THIS^.dequeue();
-
-	init := FALSE;
-END_IF
-
-]]></ST>
+init := TRUE;]]></ST>
       </Implementation>
     </Method>
     <Property Name="isErrorState" Id="{a272b645-3710-4521-bb91-a91212716b9e}" FolderPath="Property\">
