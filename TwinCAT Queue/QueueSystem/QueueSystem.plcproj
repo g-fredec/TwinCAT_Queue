@@ -47,10 +47,10 @@
     <Compile Include="POUs\ProcessingUnit\FB_ProcessUnit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\QueueSystem\FB_AxisQueue.TcPOU">
+    <Compile Include="POUs\QueueSystem\FB_Queue.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\QueueSystem\FB_QueueAbstract.TcPOU">
+    <Compile Include="POUs\QueueSystem\I_Queue.TcIO">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\RecipeManager.TcRMO">

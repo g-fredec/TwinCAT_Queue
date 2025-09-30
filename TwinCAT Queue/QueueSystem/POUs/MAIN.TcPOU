@@ -5,9 +5,9 @@
 VAR
 	// Common
 	stAxis		: ARRAY[1..Settings.MAX_AXISNUMBER] OF AXIS_REF;
-	Process0Queue: FB_AxisQueue;
-	Process1Queue: FB_AxisQueue;
-	Process2Queue: FB_AxisQueue;
+	Process0Queue: FB_Queue;
+	Process1Queue: FB_Queue;
+	Process2Queue: FB_Queue;
 	i			: INT;
 	
 	// Unit Test Operation
@@ -16,7 +16,7 @@ VAR
 	xInitialize	: BOOL;
 	xError		: BOOL;
 	xErrorCheck : BOOL;
-	AxisQueue	: FB_AxisQueue;
+	AxisQueue	: FB_Queue;
 	AxisPointer	: POINTER TO AXIS_REF;
 	
 	
