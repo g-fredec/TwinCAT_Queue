@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Itf Name="I_Queue" Id="{0ee2f452-4408-439d-abbf-c4fda33f5914}">
+    <Declaration><![CDATA[INTERFACE I_Queue
+]]></Declaration>
+    <Folder Name="Method" Id="{dc737db7-b823-4869-ac5c-cedd8b108cde}" />
+    <Folder Name="Property" Id="{1e36289e-5b38-4dd7-a9bd-08a60185eba4}" />
+    <Method Name="dequeue" Id="{f1e3c892-c299-4fc4-a4b2-d081ce314543}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD dequeue : PVOID]]></Declaration>
+    </Method>
+    <Method Name="enqueue" Id="{dc753bcd-95f5-410b-ab3b-a4f50aa45a6d}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD enqueue : BOOL
+VAR_INPUT
+	Data	: PVOID;
+END_VAR]]></Declaration>
+    </Method>
+    <Method Name="init" Id="{abea4945-b1fc-4915-a269-6ac531d616c0}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD init : BOOL
+]]></Declaration>
+    </Method>
+    <Method Name="isEmpty" Id="{f121952c-617c-4a2b-b13b-0492fd645a26}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD isEmpty : BOOL]]></Declaration>
+    </Method>
+    <Property Name="isErrorState" Id="{f6ecfda0-dbc2-47de-8299-70bcf4f202c3}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY isErrorState : BOOL]]></Declaration>
+      <Get Name="Get" Id="{c78ddc83-364a-4338-8ab3-d6fae53d1d81}">
+        <Declaration><![CDATA[]]></Declaration>
+      </Get>
+    </Property>
+    <Method Name="isFull" Id="{f309cc42-ae24-4888-9429-9b6b27511dfa}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD isFull : BOOL]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

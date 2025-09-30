@@ -4,9 +4,9 @@
     <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT FB_ProcessUnit
 VAR
 	// Common
-	_PreviousQueue	: POINTER TO FB_AxisQueue;
-	_NextQueue		: POINTER TO FB_AxisQueue;
-	_InternalQueue	: FB_AxisQueue;
+	_PreviousQueue	: POINTER TO FB_Queue;
+	_NextQueue		: POINTER TO FB_Queue;
+	_InternalQueue	: FB_Queue;
 	_PullPosition	: ST_PositionData;
 	_PushPosition	: ST_PositionData;
 	
@@ -52,8 +52,8 @@ _PushPosition := PushPosition;]]></ST>
     <Method Name="setQueue" Id="{d4be01ab-677c-44d1-b9de-08700dc190a8}" FolderPath="Method\">
       <Declaration><![CDATA[METHOD setQueue : BOOL
 VAR_INPUT
-	PreviousQueue	: POINTER TO FB_AxisQueue;
-	NextQueue		: POINTER TO FB_AxisQueue;
+	PreviousQueue	: POINTER TO FB_Queue;
+	NextQueue		: POINTER TO FB_Queue;
 END_VAR
 ]]></Declaration>
       <Implementation>
