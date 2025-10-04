@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_ReturnProcess_CA" Id="{79cf4f1c-e683-4f1a-900f-f9f45b46766a}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_ReturnProcess_CA EXTENDS FB_QueueProcessUnit_CA
+VAR
+	// Common
+	_InState		: Enum_ReturnState;
+	
+	// For Processing Unit
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Method" Id="{9bfed57c-3b4f-4517-ab23-6544d238def0}" />
+    <Folder Name="Property" Id="{73cb9268-a208-4d8b-80b5-3a4061738b6f}" />
+    <Property Name="inState" Id="{cfbfd495-f4da-4169-8a15-9ed817a350ab}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY inState : Enum_ReturnState]]></Declaration>
+      <Get Name="Get" Id="{662095f0-5893-4f60-af26-806873152a8b}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[inState := _InState;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="process" Id="{35567cd1-bb5f-4310-be92-8ef43bf48024}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD process : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE _InState OF
+	Enum_ReturnState.INITIALIZE:
+		// Nothing
+		process := TRUE;
+		_InState := Enum_ReturnState.INITIALIZE;
+END_CASE]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

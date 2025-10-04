@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_Queue" Id="{6102109c-7b38-4170-9f49-a9fdff86bc30}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_Queue IMPLEMENTS I_Queue
+VAR CONSTANT
+	MaxQueueSize	: INT:=10;
+END_VAR
+
+VAR
+	_Queue	: ARRAY[0..(MaxQueueSize-1)] OF PVOID;
+
+	_head	: INT;
+	_tail	: INT;
+	
+	_Error	: BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Method" Id="{1c5912fb-4c79-4720-83e1-59b6f29b92c1}" />
+    <Folder Name="Property" Id="{48abfc6c-5b07-4ee7-9712-e9f75f720cd0}" />
+    <Method Name="dequeue" Id="{379726b9-d34e-4568-a61f-fdc903f9fe4e}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD dequeue : PVOID]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// if queue is Empty, return NULL
+IF THIS^.isEmpty() THEN
+	_Error := TRUE;
+	RETURN;
+END_IF
+
+dequeue := _Queue[_head];
+_Queue[_head] := 0;
+_head := _head + 1;
+
+// Ring Buffer Increment -> 0
+IF _head = MaxQueueSize THEN
+	_head := 0;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="enqueue" Id="{98102347-5e38-4d09-9eae-bbf2ff85eece}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD enqueue : BOOL
+VAR_INPUT
+	Data	: PVOID;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// if queue is Full, return FALSE
+IF THIS^.isFull() THEN
+	_Error := TRUE;
+	enqueue := FALSE;
+	RETURN;
+END_IF
+
+_Queue[_tail] := Data;
+_tail := _tail + 1;
+
+// Ring Buffer Increment -> 0
+IF _tail = MaxQueueSize THEN
+	_tail := 0;
+END_IF
+
+enqueue := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="init" Id="{5186c0b5-f19b-431a-9458-ffeadaeeda27}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD init : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Initialize Queue
+_head := 0;
+_tail := 0;
+_Error := FALSE;
+MEMSET(ADR(_Queue), 0, SIZEOF(_Queue));
+	
+init := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="isEmpty" Id="{45170adb-cb89-4400-8a62-4330b57f9cfb}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD isEmpty : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[isEmpty := (_head = _tail);]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="isErrorState" Id="{ca00235d-b64a-4ce0-9ffd-a66a778bac0a}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY isErrorState : BOOL]]></Declaration>
+      <Get Name="Get" Id="{7f881649-19d9-46df-80c3-d5e16e7aeec3}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[isErrorState := _Error;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="isFull" Id="{ece920bf-c342-421d-8428-05e1fb3331e7}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD isFull : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[isFull := (_head = (_tail + 1) MOD MaxQueueSize);]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -25,6 +25,9 @@
     <Compile Include="DUTs\ENUM_ProcessState.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="DUTs\Enum_ReturnState.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="DUTs\ST_PositionData.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -45,22 +48,28 @@
     <Compile Include="POUs\MAIN.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\ProcessingUnit\FB_MoveAbsCAProcess.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\FB_MoveAbsProcess.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\ProcessingUnit\FB_MoveAbsCAReturn.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\FB_QueueProcessUnit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\ProcessingUnit\FB_MoveAbsProcess.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\FB_ReturnProcess.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\ProcessingUnit\FB_ProcessUnit.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\For XTS\FB_MoveAbsProcess_CA.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\QueueSystem\FB_AxisQueue.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\For XTS\FB_QueueProcessUnit_CA.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\QueueSystem\FB_QueueAbstract.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\For XTS\FB_ReturnProcess_CA.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\QueueSystem\FB_Queue.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\QueueSystem\I_Queue.TcIO">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\RecipeManager.TcRMO">
@@ -77,7 +86,8 @@
   <ItemGroup>
     <Folder Include="DUTs" />
     <Folder Include="GVLs" />
-    <Folder Include="POUs\ProcessingUnit" />
+    <Folder Include="POUs\QueueProcessingUnit" />
+    <Folder Include="POUs\QueueProcessingUnit\For XTS" />
     <Folder Include="POUs\QueueSystem" />
     <Folder Include="VISUs" />
     <Folder Include="POUs" />
