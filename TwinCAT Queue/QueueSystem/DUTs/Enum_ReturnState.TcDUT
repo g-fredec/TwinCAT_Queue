@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="Enum_ReturnState" Id="{86c14bb4-1f3e-4bb5-9f21-dea180c78990}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+{attribute 'strict'}
+{attribute 'to_string'}
+TYPE Enum_ReturnState :
+(
+	INITIALIZE
+);
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

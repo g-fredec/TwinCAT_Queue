@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_MoveAbsProcess" Id="{8b88b5f7-43b4-4279-a88a-c6cf23501144}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_MoveAbsProcess EXTENDS FB_QueueProcessUnit
+VAR
+	// Common
+	_InState		: ENUM_InProcessState;
+	
+	// For Processing Unit
+	_fbMoveAbs	: MC_MoveAbsolute;
+	_stAxis		: POINTER TO AXIS_REF;
+	_ProcessPositonData	: ARRAY[0..4] OF ST_PositionData;
+	_PositionIndex	: INT:=1;
+	_fbTON			: TON;
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Method" Id="{1f8d68dc-0576-4d5e-b0cf-ad25f4b5cc88}" />
+    <Folder Name="Property" Id="{a0a05115-4612-4cc1-85f1-1cbc33ab5bd2}" />
+    <Property Name="inState" Id="{97815560-68e5-4716-9b04-4cede052a374}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY inState : ENUM_InProcessState]]></Declaration>
+      <Get Name="Get" Id="{8b1bb546-9c15-4ed9-a21a-3fd399dd76a6}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[inState := _InState;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+    <Method Name="process" Id="{0a4acab9-8ada-4dc5-a044-7a77d0f81221}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD process : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[CASE _InState OF
+	ENUM_InProcessState.INITIALIZE:
+		_fbTON(IN:=FALSE);
+		
+		IF _PositionIndex = 5 THEN
+			_PositionIndex := 1;
+		END_IF
+		
+		_InState := ENUM_InProcessState.MOVEUNIT;
+		
+		
+	ENUM_InProcessState.MOVEUNIT:
+		_fbMoveAbs(
+			Axis:= _stAxis^, 
+			Execute:= TRUE, 
+			Position:= _ProcessPositonData[_PositionIndex].Position, 
+			Velocity:= _ProcessPositonData[_PositionIndex].Velocity);
+			
+		_InState := ENUM_InProcessState.CHECK_UNITMOVE;
+	
+	
+	ENUM_InProcessState.CHECK_UNITMOVE:
+		IF _fbMoveAbs.Done THEN	
+			_PositionIndex := _PositionIndex + 1;
+			
+			_fbMoveAbs(
+				Axis:= _stAxis^, 
+				Execute:= FALSE); 
+				
+			_InState := ENUM_InProcessState.WAITINGPROCESS;
+		END_IF
+		
+		
+	ENUM_InProcessState.WAITINGPROCESS:
+		_fbTON(IN:=TRUE, PT:=T#2S);
+		
+		IF _fbTON.Q THEN
+			_fbTON(IN:=FALSE);
+			
+			_InState := ENUM_InProcessState.RETURNUNIT;
+		END_IF
+	
+	
+	ENUM_InProcessState.RETURNUNIT:
+		_fbMoveAbs(
+			Axis:= _stAxis^, 
+			Execute:= TRUE, 
+			Position:= _ProcessPositonData[0].Position, 
+			Velocity:= _ProcessPositonData[0].Velocity);
+			
+		_InState := ENUM_InProcessState.CHECK_UNITRETURN;
+		
+
+	ENUM_InProcessState.CHECK_UNITRETURN:
+		IF _fbMoveAbs.Done THEN		
+			_fbMoveAbs(
+				Axis:= _stAxis^, 
+				Execute:= FALSE); 
+				
+			process := TRUE;
+			_InState := ENUM_InProcessState.INITIALIZE;
+		END_IF
+END_CASE
+
+// FB_Call
+_fbMoveAbs(Axis:= _stAxis^);]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="setParameter" Id="{c2b25684-b47e-4bbc-bbcf-33fd70c46f3d}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD setParameter : BOOL
+VAR_INPUT
+	stAxis	: POINTER TO AXIS_REF;
+	ProcessPositonData_Return : ST_PositionData;
+	ProcessPositonData_Axis1 : ST_PositionData;
+	ProcessPositonData_Axis2 : ST_PositionData;
+	ProcessPositonData_Axis3 : ST_PositionData;
+	ProcessPositonData_Axis4 : ST_PositionData;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_stAxis := stAxis;
+_ProcessPositonData[0] := ProcessPositonData_Return;
+_ProcessPositonData[1] := ProcessPositonData_Axis1;
+_ProcessPositonData[2] := ProcessPositonData_Axis2;
+_ProcessPositonData[3] := ProcessPositonData_Axis3;
+_ProcessPositonData[4] := ProcessPositonData_Axis4;
+
+setParameter := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

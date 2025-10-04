@@ -1,0 +1,191 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_QueueProcessUnit" Id="{254db372-b793-493c-a497-c681645dc84e}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK ABSTRACT FB_QueueProcessUnit
+VAR
+	// Common
+	_PreviousQueue	: I_Queue;
+	_NextQueue		: I_Queue;
+	_InternalQueue	: FB_Queue;
+	_State			: ENUM_ProcessState;
+	
+	// For Transport System By Queue
+	_InternalAxisRef: POINTER TO AXIS_REF;
+	_InternalMoveAbs: ARRAY[1..2] OF MC_MoveAbsolute;
+	_PullPosition	: ST_PositionData;
+	_PushPosition	: ST_PositionData;
+	_PullCheck		: BOOL;
+	_PushCheck		: BOOL;
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Folder Name="Method" Id="{444cba45-901f-4e40-a1ca-ae9962d13f7b}" />
+    <Folder Name="Property" Id="{1bf786f9-a17b-4a94-ac37-c2b4ae87ec8f}" />
+    <Method Name="configure" Id="{8624066b-161c-48f8-afd0-44e22a829e5e}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD configure : BOOL
+VAR_INPUT
+	PreviousQueue	: I_Queue;
+	NextQueue		: I_Queue;
+	
+	PullPosition	: ST_PositionData;
+	PushPosition	: ST_PositionData;
+	
+	PullCheck	: BOOL; // if TRUE, Check Done After Pull
+	PushCheck	: BOOL; // if TRUE, Check Done After Push
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[_PreviousQueue := PreviousQueue;
+_NextQueue := NextQueue;
+
+_PullPosition := PullPosition;
+_PushPosition := PushPosition;
+
+_PullCheck := PullCheck;
+_PushCheck := PushCheck;
+
+configure := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="init" Id="{3266b8b1-69e3-471e-9ede-01c0404d8342}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD init : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Initialize ProcessUnit
+init := TRUE;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="process" Id="{ec774c19-9f5a-4e35-acc8-277fa0d78e9f}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD ABSTRACT process : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="run" Id="{25dc7d3d-f7c0-42a5-93f1-a0afdfa54371}" FolderPath="Method\">
+      <Declaration><![CDATA[METHOD run : BOOL]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[// Need Cyclic Call
+CASE _State OF
+	ENUM_ProcessState.INITIALIZE:
+		IF THIS^.init()THEN
+			_State := ENUM_ProcessState.PULL_FROMPREVIOUS;
+		END_IF
+		
+		
+	ENUM_ProcessState.PULL_FROMPREVIOUS:
+		IF _PreviousQueue.isEmpty() THEN
+			RETURN;
+		END_IF
+		
+		// Dequeue From PreviousQueue
+		_InternalAxisRef := _PreviousQueue.dequeue();
+		
+		// Enqueue To InternalQueue and Move
+		_InternalQueue.enqueue(_InternalAxisRef);
+		_InternalMoveAbs[1](
+				Axis:= _InternalAxisRef^, 
+				Execute:= TRUE, 
+				Position:= _PullPosition.Position, 
+				Velocity:= _PullPosition.Velocity);
+				
+		_State := ENUM_ProcessState.PULL_CHECK;
+		
+		
+	ENUM_ProcessState.PULL_CHECK:
+		IF NOT(_PullCheck) AND _InternalMoveAbs[1].Active THEN
+			_InternalMoveAbs[1](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.PROCESSING;
+		END_IF
+		
+		IF _InternalMoveAbs[1].Done THEN
+			_InternalMoveAbs[1](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.PROCESSING;
+		END_IF
+		
+		
+	ENUM_ProcessState.PROCESSING:
+		IF THIS^.process() THEN
+			_State := ENUM_ProcessState.PUSH_TONEXT;
+		END_IF
+		
+		
+	ENUM_ProcessState.PUSH_TONEXT:
+		// Dequeue From InternalQueue
+		_InternalAxisRef := _InternalQueue.dequeue();
+		
+		// Enqueue To NextQueue And Move, if PushCheck = FALSE
+		IF NOT(_PushCheck) THEN
+			_NextQueue.enqueue(_InternalAxisRef);
+			
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= TRUE, 
+					Position:= _PushPosition.Position, 
+					Velocity:= _PushPosition.Velocity);
+					
+			_State := ENUM_ProcessState.PUSH_CHECK;
+		END_IF
+		
+		// Not Enqueue Just Move, if PushCheck = TRUE. Enqueue At PUSH_CHECK State
+		IF _PushCheck THEN 
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= TRUE, 
+					Position:= _PushPosition.Position, 
+					Velocity:= _PushPosition.Velocity);
+					
+			_State := ENUM_ProcessState.PUSH_CHECK;
+		END_IF
+	
+	
+	ENUM_ProcessState.PUSH_CHECK:
+		// Active -> Normally, CommandAborted -> When Be Pulled By NextQueue
+		IF NOT(_PushCheck) AND (_InternalMoveAbs[2].Active OR _InternalMoveAbs[2].CommandAborted) THEN
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.ENDPROCESS;
+		END_IF
+		
+		IF _InternalMoveAbs[2].Done THEN
+			_NextQueue.enqueue(_InternalAxisRef);
+			
+			_InternalMoveAbs[2](
+					Axis:= _InternalAxisRef^, 
+					Execute:= FALSE);
+					
+			_State := ENUM_ProcessState.ENDPROCESS;
+		END_IF
+		
+	
+	ENUM_ProcessState.ENDPROCESS:	
+		_State := ENUM_ProcessState.INITIALIZE;
+		
+	
+END_CASE
+
+// FB Call
+_InternalMoveAbs[1](Axis:= _InternalAxisRef^);
+_InternalMoveAbs[2](Axis:= _InternalAxisRef^);]]></ST>
+      </Implementation>
+    </Method>
+    <Property Name="State" Id="{373df7ab-8b3e-48bb-ab6b-5a41e0d410e7}" FolderPath="Property\">
+      <Declaration><![CDATA[PROPERTY State : ENUM_ProcessState]]></Declaration>
+      <Get Name="Get" Id="{6700d2fd-b53f-41d3-aaa4-8831e51d2410}">
+        <Declaration><![CDATA[]]></Declaration>
+        <Implementation>
+          <ST><![CDATA[State := _State;]]></ST>
+        </Implementation>
+      </Get>
+    </Property>
+  </POU>
+</TcPlcObject>
