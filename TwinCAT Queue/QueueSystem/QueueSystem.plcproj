@@ -25,6 +25,9 @@
     <Compile Include="DUTs\ENUM_ProcessState.TcDUT">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="DUTs\Enum_ReturnState.TcDUT">
+      <SubType>Code</SubType>
+    </Compile>
     <Compile Include="DUTs\ST_PositionData.TcDUT">
       <SubType>Code</SubType>
     </Compile>
@@ -41,10 +44,13 @@
     <Compile Include="POUs\MAIN.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\ProcessingUnit\FB_MoveAbsProcess.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\FB_MoveAbsProcess.TcPOU">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="POUs\ProcessingUnit\FB_ProcessUnit.TcPOU">
+    <Compile Include="POUs\QueueProcessingUnit\FB_ReturnProcess.TcPOU">
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="POUs\QueueProcessingUnit\FB_QueueProcessUnit.TcPOU">
       <SubType>Code</SubType>
     </Compile>
     <Compile Include="POUs\QueueSystem\FB_Queue.TcPOU">
@@ -67,7 +73,7 @@
   <ItemGroup>
     <Folder Include="DUTs" />
     <Folder Include="GVLs" />
-    <Folder Include="POUs\ProcessingUnit" />
+    <Folder Include="POUs\QueueProcessingUnit" />
     <Folder Include="POUs\QueueSystem" />
     <Folder Include="VISUs" />
     <Folder Include="POUs" />
@@ -146,8 +152,8 @@
   <ProjectExtensions>
     <PlcProjectOptions>
       <XmlArchive>
-        <Data>
-          <o xml:space="preserve" t="OptionKey">
+  <Data>
+    <o xml:space="preserve" t="OptionKey">
       <v n="Name">"&lt;ProjectRoot&gt;"</v>
       <d n="SubKeys" t="Hashtable" ckt="String" cvt="OptionKey">
         <v>{192FAD59-8248-4824-A8DE-9177C94C195A}</v>
@@ -222,14 +228,14 @@
       </d>
       <d n="Values" t="Hashtable" />
     </o>
-        </Data>
-        <TypeList>
-          <Type n="Boolean">System.Boolean</Type>
-          <Type n="Hashtable">System.Collections.Hashtable</Type>
-          <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
-          <Type n="String">System.String</Type>
-        </TypeList>
-      </XmlArchive>
+  </Data>
+  <TypeList>
+    <Type n="Boolean">System.Boolean</Type>
+    <Type n="Hashtable">System.Collections.Hashtable</Type>
+    <Type n="OptionKey">{54dd0eac-a6d8-46f2-8c27-2f43c7e49861}</Type>
+    <Type n="String">System.String</Type>
+  </TypeList>
+</XmlArchive>
     </PlcProjectOptions>
   </ProjectExtensions>
 </Project>

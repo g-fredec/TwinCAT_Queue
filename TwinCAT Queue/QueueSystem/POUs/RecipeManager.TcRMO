@@ -48,7 +48,55 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
                       <v n="Value">"10"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"20"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"30"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"40"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"60"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"0"</v>
+                    </o>
+                    <o>
+                      <v n="Type" t="TypeClass">LReal</v>
+                      <v n="Value">"50"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -192,55 +240,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"30"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
                       <v n="Value">"40"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"60"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"10"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"0"</v>
-                    </o>
-                    <o>
-                      <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -248,7 +248,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
+                      <v n="Value">"40"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -256,7 +256,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
+                      <v n="Value">"40"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -264,7 +264,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
+                      <v n="Value">"40"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
@@ -272,7 +272,7 @@
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>
-                      <v n="Value">"20"</v>
+                      <v n="Value">"40"</v>
                     </o>
                     <o>
                       <v n="Type" t="TypeClass">LReal</v>

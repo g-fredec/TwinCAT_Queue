@@ -27,9 +27,10 @@ VAR
 	fbReadStatus: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_ReadStatus;
 	Axis5ProcessingUnit: FB_MoveAbsProcess;
 	Axis6ProcessingUnit: FB_MoveAbsProcess;
+	ReturnProcessingUnit: FB_ReturnProcess;
 	iState		: INT;
 	xInit		: BOOL;
-	
+	xInitialized: BOOL;
 	
 END_VAR
 ]]></Declaration>
@@ -73,9 +74,14 @@ IF xInit THEN
 	Initialize();
 END_IF
 
+IF NOT xInitialized THEN
+	RETURN;
+END_IF
+
 IF xCycleExe THEN
 	Axis5ProcessingUnit.run();
 	Axis6ProcessingUnit.run();
+	ReturnProcessingUnit.run();
 END_IF]]></ST>
       </Implementation>
     </Action>
@@ -91,10 +97,13 @@ FOR i:=1 TO 4 DO
 END_FOR
 
 // For Axis5 Processing Unit Settings
-Axis5ProcessingUnit.setQueue(PreviousQueue:=ADR(Process0Queue), NextQueue:=ADR(Process1Queue));
-Axis5ProcessingUnit.setPositionData(
-			PullPosition:=Settings.aPositionData[1,3],
-			PushPosition:=Settings.aPositionData[1,4]);
+Axis5ProcessingUnit.configure(
+		PreviousQueue:= Process0Queue, 
+		NextQueue:= Process1Queue, 
+		PullPosition:= Settings.aPositionData[1,3], 
+		PushPosition:= Settings.aPositionData[1,4], 
+		PullCheck:= TRUE, 
+		PushCheck:= FALSE);
 Axis5ProcessingUnit.setParameter(
 			stAxis:= ADR(stAxis[5]), 
 			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
@@ -102,13 +111,15 @@ Axis5ProcessingUnit.setParameter(
 			ProcessPositonData_Axis2:= Settings.aPositionData[5,3], 
 			ProcessPositonData_Axis3:= Settings.aPositionData[5,4], 
 			ProcessPositonData_Axis4:= Settings.aPositionData[5,5]);
-Axis5ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
 			
 // For Axis6 Processing Unit Settings
-Axis6ProcessingUnit.setQueue(PreviousQueue:=ADR(Process1Queue), NextQueue:=ADR(Process2Queue));
-Axis6ProcessingUnit.setPositionData(
-			PullPosition:=Settings.aPositionData[1,5],
-			PushPosition:=Settings.aPositionData[1,6]);
+Axis6ProcessingUnit.configure(
+		PreviousQueue:= Process1Queue, 
+		NextQueue:= Process2Queue, 
+		PullPosition:= Settings.aPositionData[1,5], 
+		PushPosition:= Settings.aPositionData[1,6], 
+		PullCheck:= TRUE, 
+		PushCheck:= FALSE);
 Axis6ProcessingUnit.setParameter(
 			stAxis:= ADR(stAxis[6]), 
 			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
@@ -116,8 +127,17 @@ Axis6ProcessingUnit.setParameter(
 			ProcessPositonData_Axis2:= Settings.aPositionData[5,3], 
 			ProcessPositonData_Axis3:= Settings.aPositionData[5,4], 
 			ProcessPositonData_Axis4:= Settings.aPositionData[5,5]);
-Axis6ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
 
+// For Return Processing Unit Settings
+ReturnProcessingUnit.configure(
+		PreviousQueue:= Process2Queue, 
+		NextQueue:= Process0Queue, 
+		PullPosition:= Settings.aPositionData[1,6], 
+		PushPosition:= Settings.aPositionData[1,1], 
+		PullCheck:= TRUE, 
+		PushCheck:= TRUE);
+
+xInitialized := TRUE;
 xInit := FALSE;]]></ST>
       </Implementation>
     </Action>

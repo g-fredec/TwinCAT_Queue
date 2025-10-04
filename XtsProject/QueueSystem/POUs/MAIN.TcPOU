@@ -5,9 +5,9 @@
 VAR
 	// Common
 	stAxis		: ARRAY[1..Settings.MAX_AXISNUMBER] OF AXIS_REF;
-	Process0Queue: FB_AxisQueue;
-	Process1Queue: FB_AxisQueue;
-	Process2Queue: FB_AxisQueue;
+	Process0Queue: FB_Queue;
+	Process1Queue: FB_Queue;
+	Process2Queue: FB_Queue;
 	i			: INT;
 	
 	// Unit Test Operation
@@ -16,7 +16,7 @@ VAR
 	xInitialize	: BOOL;
 	xError		: BOOL;
 	xErrorCheck : BOOL;
-	AxisQueue	: FB_AxisQueue;
+	AxisQueue	: FB_Queue;
 	AxisPointer	: POINTER TO AXIS_REF;
 	
 	
@@ -25,17 +25,18 @@ VAR
 	xCycleExe	: BOOL;
 	fbPower		: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_Power;
 	fbReadStatus: ARRAY[1..Settings.MAX_AXISNUMBER] OF MC_ReadStatus;
-	Axis5ProcessingUnit: FB_MoveAbsCAProcess;
-	Axis6ProcessingUnit: FB_MoveAbsCAProcess;
+	Axis5ProcessingUnit: FB_MoveAbsProcess_CA;
+	Axis6ProcessingUnit: FB_MoveAbsProcess_CA;
 	iState		: INT;
 	xInit		: BOOL;
+	xInitialized: BOOL;
 	
 	// XTS System
 	stMover			: ARRAY[1..XTSSettings.MAX_MOVERNUMBER] OF AXIS_REF;
 	stGroup			: ARRAY[1..XTSSettings.MAX_LOOPNUMBER] OF AXES_GROUP_REF;
 	fbAddGroup		: ARRAY[1..XTSSettings.MAX_MOVERNUMBER] OF MC_AddAxisToGroup;
 	fbGroupEnable	: ARRAY[1..XTSSettings.MAX_LOOPNUMBER] OF MC_GroupEnable;
-	MoverReturnProcessingUnit: FB_MoveAbsCAReturn;
+	MoverReturnProcessingUnit: FB_ReturnProcess_CA;
 	
 END_VAR
 ]]></Declaration>
@@ -82,6 +83,10 @@ IF xInit THEN
 	Initialize();
 END_IF
 
+IF NOT xInitialized THEN
+	RETURN;
+END_IF
+
 IF xCycleExe THEN
 	Axis5ProcessingUnit.run();
 	Axis6ProcessingUnit.run();
@@ -112,35 +117,42 @@ END_FOR
 
 
 // For Axis5 Processing Unit Settings
-Axis5ProcessingUnit.setQueue(PreviousQueue:=ADR(Process0Queue), NextQueue:=ADR(Process1Queue));
-Axis5ProcessingUnit.setPositionData(
-			PullPosition:=XTSSettings.aPositionData[1,3],
-			PushPosition:=XTSSettings.aPositionData[1,4]);
+Axis5ProcessingUnit.configure(
+		PreviousQueue:= Process0Queue, 
+		NextQueue:= Process1Queue, 
+		PullPosition:= XTSSettings.aPositionData[1,3], 
+		PushPosition:= XTSSettings.aPositionData[1,4], 
+		PullCheck:= TRUE, 
+		PushCheck:= FALSE);
 Axis5ProcessingUnit.setParameter(
 			stAxis:= ADR(stAxis[5]), 
 			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
 			ProcessPositonData_Axis1:= Settings.aPositionData[5,2]);
-Axis5ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
 			
 
 // For Axis6 Processing Unit Settings
-Axis6ProcessingUnit.setQueue(PreviousQueue:=ADR(Process1Queue), NextQueue:=ADR(Process2Queue));
-Axis6ProcessingUnit.setPositionData(
-			PullPosition:=XTSSettings.aPositionData[1,5],
-			PushPosition:=XTSSettings.aPositionData[1,1]);
+Axis6ProcessingUnit.configure(
+		PreviousQueue:= Process1Queue, 
+		NextQueue:= Process2Queue, 
+		PullPosition:= XTSSettings.aPositionData[1,5], 
+		PushPosition:= XTSSettings.aPositionData[1,1], 
+		PullCheck:= TRUE, 
+		PushCheck:= FALSE);
 Axis6ProcessingUnit.setParameter(
 			stAxis:= ADR(stAxis[6]), 
 			ProcessPositonData_Return:= Settings.aPositionData[5,1], 
 			ProcessPositonData_Axis1:= Settings.aPositionData[5,2]);
-Axis6ProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
 
 
 // For Return Processing Unit Settings
-MoverReturnProcessingUnit.setQueue(PreviousQueue:=ADR(Process2Queue), NextQueue:=ADR(Process0Queue));
-MoverReturnProcessingUnit.setPositionData(
-			PullPosition:=XTSSettings.aPositionData[1,1],
-			PushPosition:=XTSSettings.aPositionData[1,2]);
-MoverReturnProcessingUnit.configure(PullCheck:=TRUE, PushCheck:=FALSE);
+MoverReturnProcessingUnit.configure(
+		PreviousQueue:= Process2Queue, 
+		NextQueue:= Process0Queue, 
+		PullPosition:= XTSSettings.aPositionData[1,1], 
+		PushPosition:= XTSSettings.aPositionData[1,2], 
+		PullCheck:= TRUE, 
+		PushCheck:= FALSE);
+
 
 // XTS Group Add
 FOR i:=1 TO 4 DO
@@ -153,6 +165,7 @@ END_FOR
 
 
 // End of Initializing
+xInitialized := TRUE;
 xInit := FALSE;]]></ST>
       </Implementation>
     </Action>
